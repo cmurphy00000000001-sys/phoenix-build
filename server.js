@@ -28,7 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL, URLSearchParams } = require('url');
 
-const VERSION = '1.34.514';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
+const VERSION = '1.34.515';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
 if (!process.env.VYTARGET) process.env.VYTARGET = '220';
 if (!process.env.VYTGT_FRESH) process.env.VYTGT_FRESH = '220';
 if (!process.env.VYREADYAGE) process.env.VYREADYAGE = '1800000';
@@ -19548,6 +19548,11 @@ const VH_FAIL = new Map(); // v1.34.35: url → শেষ-ব্যর্থত�
 // vidy-কার্ড চেনা: (ক) হাব-পাথ /vd/ /vdb/ (খ) decorate()-এর বসানো Referer=vidy.st — paleoak/krico/workers-হোস্টও ধরা পড়ে
 function vhIsVidy(u, c) {
   const p0 = String(u || '').split('?')[0];
+  // ★ v1.34.515 (ইউজার: "Nashville play hoi na"): nashville-প্লেলিস্ট = sunX.warmsquare.top/fine/<token>
+  //   **extension-less** — .m3u8-শর্ত-ও-পাস-করে-না ⇒ কার্ড-direct-গেল ⇒ ডিভাইস-থেকে 403 (warmsquare =
+  //   session-IP/Referer-গেট, sandbox-প্রমাণিত)। warmsquare হোস্ট = সর্বদা vidy-রিলেযোগ্য (plFetch machinery
+  //   atlanta-যুগে-প্রমাণিত)। রিলে=প্লেলিস্ট-শুধু-আমাদের-দিয়ে, সেগমেন্ট /vhs/ পাইপ।
+  try { if (/(?:^|\.)warmsquare\.top$/i.test((p0.match(/^https?:\/\/([^/]+)/i) || [])[1] || '')) return true; } catch (e0) { }
   if (!/\.m3u8$/i.test(p0)) return false;                      // শুধু প্লেলিস্ট-রিলে (সেগমেন্ট/ফাইল সরাসরি CDN)
   // ★★ v1.34.37 (ইউজার: "direct user stream ei eta fix sombob"): goldenkite (/vd/ Miami, /vdb/ Boise) প্লেলিস্ট-হোস্ট সার্ভার-এগ্রেস
   //   থেকে পাওয়া যায় না (মাপা ৪০৩; কোডের নিজের নোট: "CDN-আমাদের-IP-ব্লক — ইউজারের DEVICE-এ চলে") ⇒ ওই কার্ড **হুবহু direct**
@@ -19567,6 +19572,9 @@ async function vhSegNeedsRelay(target, _body) {
   const host = (String(target || '').match(/^https?:\/\/([^/]+)/i) || [])[1] || '';
   if (/(?:^|\.)vividstone\.top$/i.test(host)) return true;
   if (/(?:^|\.)salov447hev\.com$/i.test(host)) return true;
+  // ★ v1.34.515 (nashville): warmsquare সেগমেন্টও গেটেড (atlanta-মাপা: "blocked on direct access") —
+  //   extension-less হোক-বা-.m3u8-masquerade — পুরো-প্লেলিস্টের-সেগমেন্ট /vhs/ পাইপে (Referer+node)।
+  if (/(?:^|\.)warmsquare\.top$/i.test(host)) return true;
   return false; // goldenkite ও বাকি CDN সেগমেন্ট প্লেয়ারের নিজস্ব IP+Referer-এ সরাসরি চলে
 }
 async function vhRewrite(body, target, origin) {
@@ -19581,18 +19589,22 @@ async function vhRewrite(body, target, origin) {
     if (raw.charAt(0) === '#') { // ট্যাগ-লাইন: URI="..." (EXT-X-MEDIA / EXT-X-MAP / EXT-X-KEY)
       return line.replace(/URI="([^"]+)"/g, (m0, u1) => {
         let abs = u1; try { abs = new URL(u1, target).toString(); } catch (e) { }
+        let _wsq = false; try { _wsq = /(?:^|\.)warmsquare\.top$/i.test(new URL(abs).hostname); } catch (eW) { }
         if (/\.m3u8(\?|$)/i.test(abs)) return 'URI="' + vhRelay(abs, origin) + '"';
-        if (segRelay) _seq.push(abs);
-        return 'URI="' + (segRelay ? vhSegRelay(abs, origin) : abs) + '"';
+        if (_wsq && !mediaPlaylist) return 'URI="' + vhRelay(abs, origin) + '"';   // ★ v1.34.515: master-এর-extension-less ভ্যারিয়েন্টও-রিলে
+        if (segRelay || (_wsq && mediaPlaylist)) _seq.push(abs);                  // ★ v1.34.515: media-র-extension-less সেগমেন্টও
+        return 'URI="' + ((segRelay || (_wsq && mediaPlaylist)) ? vhSegRelay(abs, origin) : abs) + '"';
       });
     }
     let abs = raw; try { abs = new URL(raw, target).toString(); } catch (e) { }
-    if (!mediaPlaylist && /\.m3u8(\?|$)/i.test(abs)) return vhRelay(abs, origin); // variant playlist
+    let _wsq = false; try { _wsq = /(?:^|\.)warmsquare\.top$/i.test(new URL(abs).hostname); } catch (eW) { }
+    if (!mediaPlaylist && (/\.m3u8(\?|$)/i.test(abs) || _wsq)) return vhRelay(abs, origin); // variant playlist (★ v1.34.515: warmsquare extension-less ভ্যারিয়েন্ট-সহ)
     let mediaRelay = segRelay;
     // Atlanta's warmsquare segments masquerade as .m3u8 and are blocked on
     // direct access; the existing segment relay has been validated for them.
-    if (mediaPlaylist && /\.m3u8(?:\?|$)/i.test(abs)) {
-      try { if (/(^|\.)warmsquare\.top$/i.test(new URL(abs).hostname)) mediaRelay = true; } catch (_) {}
+    // ★ v1.34.515 (nashville): extension-less warmsquare সেগমেন্টও একই — হোস্ট-ভিত্তিক-চেনা (.m3u8-শর্ত-ছাড়া)
+    if (mediaPlaylist) {
+      try { if (/(^|\.)warmsquare\.top$/i.test(new URL(abs).hostname)) mediaRelay = true; } catch (_) {}   // ★ v1.34.515
     }
     if (mediaRelay) _seq.push(abs);
     return mediaRelay ? vhSegRelay(abs, origin) : abs;

@@ -30,11 +30,13 @@ test('514 VPOOL: /_vpool live-dump route (save-format, junk-filtered)', () => {
 
 test('514 VER: version + BUILD_ID', () => {
   const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.ok(/const VERSION = '1\.34\.514'/.test(src), 'version 514');
+  assert.ok(/const VERSION = '1\.34\.\d+'/.test(src), 'version line (★ v515-থেকে-নমনীয়)');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.34.514');
+  const srvVer = (src.match(/const VERSION = '([^']+)'/) || [])[1];
+  assert.ok(srvVer, 'VERSION parseable');
+  assert.strictEqual(pkg.version, srvVer, 'package.json mirrors server VERSION');
   const bi = fs.readFileSync(path.join(root, 'BUILD_ID'), 'utf8');
-  assert.ok(/srv-swap=atlanta-to-nashville-per-user/.test(bi), 'BUILD_ID records swap');
+  assert.ok(/nashville/.test(bi), 'BUILD_ID records nashville line (★ v515-থেকে-ফ্লেক্সিবল)');
   const pkgDeps = Object.keys(pkg.dependencies || {});
   assert.deepStrictEqual(pkgDeps.sort(), ['express', 'undici'], 'build stays pure-express-undici (no build-time space bomb)');
 });
