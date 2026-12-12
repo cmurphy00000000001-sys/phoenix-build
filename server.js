@@ -28,7 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL, URLSearchParams } = require('url');
 
-const VERSION = '1.34.513';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
+const VERSION = '1.34.514';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
 if (!process.env.VYTARGET) process.env.VYTARGET = '220';
 if (!process.env.VYTGT_FRESH) process.env.VYTGT_FRESH = '220';
 if (!process.env.VYREADYAGE) process.env.VYREADYAGE = '1800000';
@@ -216,7 +216,7 @@ function tmdbGet(path, timeoutMs) { // v1.13.7 IMDb/ফ্রি-পাবলি
 }
 const CINEMETA = 'https://v3-cinemeta.strem.io';
 const SERVERS = ['miami', 'atlanta', 'seattle', 'boise', 'phoenix', 'dallas', 'austin', 'delhi', 'munich', 'cancun', 'vegas', 'oakland', 'portland', 'orlando', 'paris', 'reno', 'tampa', 'nashville', 'chicago']; // full server family — 7 veterans + 9 discovered from the official player bundle (live-probed)
-const GIANT = ['miami', 'boise', 'atlanta', 'munich', 'chicago'];   // v1.34.114: 5-server talika
+const GIANT = ['miami', 'boise', 'nashville', 'munich', 'chicago'];   // ★ v1.34.514: atlanta→nashville (ইউজার); v1.34.114: 5-server talika
 // ★★ v1.26.7 (ইউজার: "vidy er Miami, Boise majhe majhe miss korche"): এই দুটো **প্রায়োরিটি** সার্ভার —
 //   আলাদা হট-কোটা, লম্বা TTL, বড় টাইমআউট আর দেরিতে-খোলা ব্রেকার, যাতে অন্য সার্ভারের ভিড়ে এরা খালি না হয়।
 const VPRIO = ['miami', 'boise']; // giant primaries — carry ~32 sources across a 12-title sample (new servers top out at ~13, measured 10-11 Oct 2026)
@@ -2892,7 +2892,7 @@ setTimeout(() => {
 // ===== v1.18.0 (ইউজার: "vidy etoh rate limit … giant server Miami, Boise, Atlanta, also phoenix") =====
 // vidy প্রতি IP-তে মাত্র ২–৪ কল দেয় ⇒ ১৬ সার্ভারের জন্য বিশাল পুল লাগে না, লাগে **বিশেষায়িত তাজা নোড**।
 // তাই গ্ল্যায়ান্ট ৪টি সার্ভারের জন্য আলাদা **HOT-নোড** (প্রতি সার্ভারে ৩টি, ≤৯০সে-যাচাই) + মিনি-sweeper।
-const VGIANT = ['miami', 'boise', 'atlanta', 'munich', 'chicago'];   // v1.34.114: Austin jog (hot-set + giant session-budget pabe)
+const VGIANT = ['miami', 'boise', 'nashville', 'munich', 'chicago'];   // ★ v1.34.514: atlanta→nashville (ইউজার); v1.34.114: hot-set + giant session-budget pabe
 // ★★ v1.25.0 (ইউজার: "node call fail almost 0 e nie aso") — **মাপা চূড়ান্ত কারণ**: বাকি সব ব্যর্থতা
 //   (`tun-read-timeout`, ২.৬সে বাজেট) গुणে দেখা গেল **শুধু `/delhi/sources`** — delhi upstream-এ ঝুলে থাকে
 //   (আগে ৫০০ দিত, এখন উত্তরই দেয় না), আর সে দেয় ০–২টি কার্ড। একই নোডে অন্য ৪ সার্ভার ঠিকঠাক ২০০ দেয়
@@ -3004,7 +3004,7 @@ async function vhotWarm() {
   if (vhotBusy || INFLIGHT_STREAM > 0) return; vhotBusy = true;
   try {
     const busyNow = () => INFLIGHT_STREAM > 0 || (Date.now() - LAST_STREAM_AT) < 1200;
-    const allNine = (typeof SERVERS_ON !== 'undefined' && Array.isArray(SERVERS_ON) && SERVERS_ON.length) ? SERVERS_ON : ['miami', 'boise', 'atlanta', 'munich', 'chicago', 'vegas', 'oakland', 'portland', 'reno'];
+    const allNine = (typeof SERVERS_ON !== 'undefined' && Array.isArray(SERVERS_ON) && SERVERS_ON.length) ? SERVERS_ON : ['miami', 'boise', 'nashville', 'munich', 'chicago', 'vegas', 'oakland', 'portland', 'reno'];   // ★ v1.34.514: atlanta→nashville
     const order = [...new Set([...VPRIO, ...VGIANT, ...allNine])];   // ★ v1.26.7 + v1.34.432: ৯টি সক্রিয় সার্ভারেই PXPL বেঞ্চ তৈরি (vegas/oakland/portland/reno বাদ পড়ত)
     for (const srv of order) {
       if (INFLIGHT_STREAM > 0) break;
@@ -17860,7 +17860,7 @@ function srvBump(srv, d) {
 }
 // ★ v1.18.3 (ইউজার: "Miami, Boise, Phoenix, Atlanta, Delhi ei 5 ta server rakho"): শুধু এই ৫টি সার্ভার।
 //   ৫ সার্ভার = ৫×(seed+sources) ≈ ১০ কল ⇒ মাত্র ৩–৪টি নোডেই সবগুলো চলে ⇒ ভাগ্য-নির্ভরতা প্রায় শেষ।
-const SRV_KEEP = (process.env.VSRV || 'miami,boise,atlanta,munich,chicago,vegas,oakland,portland,reno').split(',').map(x => x.trim()).filter(Boolean); // v1.34.128 (ইউজার): Delhi/Nashville/Chicago/Austin jog — imdbId/title param-fix-e era jibito (mapito); Atlanta upstream-mrito holeo talikay thaklo (breaker+trainer probe-e sere uthlei nije firbe); VSRV env diye bodlano jay // v1.34.114 (ইউজার): Austin-o jog (BND-te 1080p/4K dekhay) — mot 5 server; VSRV env diye bodlano jay
+const SRV_KEEP = (process.env.VSRV || 'miami,boise,nashville,munich,chicago,vegas,oakland,portland,reno').split(',').map(x => x.trim()).filter(Boolean); // ★ v1.34.514 (ইউজার: "Atlanta er poriborte Nashville"): hot-তালিকায়-atlanta→nashville — nashville full-family-এ-আছে + mapito-জীবিত (v1.34.128) + PRIO-তে-আগেই-ছিল; atlanta SERVERS-family-এ-রইলো (VSRV env-এ-ফেরানো-যায়; breaker/trainer-স্বয়ং-রক্ষা-করে) // v1.34.128 (ইউজার): Delhi/Nashville/Chicago/Austin jog — imdbId/title param-fix-e era jibito (mapito); Atlanta upstream-mrito holeo talikay thaklo (breaker+trainer probe-e sere uthlei nije firbe); VSRV env diye bodlano jay // v1.34.114 (ইউজার): Austin-o jog (BND-te 1080p/4K dekhay) — mot 5 server; VSRV env diye bodlano jay
 // v1.34.79 (user: "Delhi, Reno, Paris, Oakland add koro, performance drop jate na hoi"): the three were
 //   already in SERVERS (historic scores paris 20, reno 20, oakland 5) — now kept. All servers fetch in
 //   parallel under the same VPICK(9s)/tighten cuts, so wall-clock is unchanged; delhi keeps its 2.6s
@@ -20997,6 +20997,19 @@ const server = http.createServer((req, res) => FG_CONTEXT.run({ active: true }, 
           SRC_STASH: sz(typeof SRC_STASH !== 'undefined' ? SRC_STASH : null)
         }
       });
+    }
+    if (p === '/_vpool') {   // ★ v1.34.514: লাইভ ভেরিফাইড-পুল ডাম্প (vidyVLoad-ফরম্যাট) — deploy-মধ্যে warm-স্টেট bake-সহ-বহন (ইউজার: "beamup deploy mane update e bar bar jate kisu reset na hoi"); নোডরা পাবলিক-ফ্রি-px, কোনো-সিক্রেট-নেই
+      const now2 = Date.now(), KEEP2 = Number(process.env.PXKEEP || 3600000);
+      const FILE_KEEP = Math.max(KEEP2, Number(process.env.PXFILEKEEP || 86400000));
+      const nodes = {};
+      for (const [k, v] of VIDY_OK) {
+        if (!v || typeof v.ms !== 'number') continue;
+        if (v.ms > 5500) continue;                                                    // ধীর-নোড — ফাইলে-ও-নেই (vidyVSave-নীতি)
+        if ((v.fails || 0) >= 6 && (!v.ts || now2 - v.ts > 45 * 60 * 1000)) continue; // জাঞ্জাল-নীতি (vidyNodeOk-এর-বিপরীত)
+        if (v.ts && now2 - v.ts > FILE_KEEP) continue;                                // মেয়াদোত্তীর্ণ
+        nodes[k] = { ms: v.ms, ts: v.ts || 0, ok: v.ok || 0, att: v.att || 0, sessionProof: v.sessionProof || 0 };
+      }
+      return sendJson(res, 200, { ver: VERSION, n: Object.keys(nodes).length, pool: POOL.length, nodes: nodes });
     }
     if (p === '/_srcstats') {   // v1.32.0: প্রতি-সোর্স মাপা গড় (n, ms) — কোন সোর্স সময় খাচ্ছে এক-নজরে
       const o = {};
