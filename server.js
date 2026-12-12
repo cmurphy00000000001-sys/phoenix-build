@@ -28,7 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL, URLSearchParams } = require('url');
 
-const VERSION = '1.34.521';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
+const VERSION = '1.34.522';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
 if (!process.env.VYTARGET) process.env.VYTARGET = '220';
 if (!process.env.VYTGT_FRESH) process.env.VYTGT_FRESH = '220';
 if (!process.env.VYREADYAGE) process.env.VYREADYAGE = '1800000';
@@ -22327,9 +22327,15 @@ cards => { Promise.all([raceObjP(infoP, 150), raceObjP(nmP, 150)]).then(([info, 
           const canon = await mbSubs(id2, isTv ? 'tv' : 'movie', sn, ep).catch(() => []);
           return canon.map((x, idx) => ({ id: x.id || ('mb-' + idx + '-' + x.lang), url: x.url, lang: x.lang }));
         })().catch(() => []);
+        const tzTask = (async () => {   // ★ v1.34.522 (ইউজার: "soapbox subtitles dicche na"): Soapbox-সাব — প্রমাণ (১২-১২-২০২৬): API-subs 0/77 + mux-টেক্সট-ট্র্যাক 0/4 + সাইট-i18n "Subtitles not available for this episode" ⇒ আপস্ট্রিমে-টেক্সট-সাব-নেই (বার্ন-করা); ফেক-নিষিদ্ধ — প্ল্যাটফর্ম-দিলে এ-পথেই-স্রোত
+          if (pp0[0] !== 'trimz' || kind !== 'series' || (cfg && cfg.trimz === 0)) return [];
+          const slug = String(pp0[1] || '');
+          if (!slug) return [];
+          return TRZ_LIB.subsFor(slug, Number(pp0[3] || pp0[2] || 1), 6000).catch(() => []);
+        })().catch(() => []);
         const bounded = p => { let t; return Promise.race([p, new Promise(r => { t = setTimeout(() => r([]), 9000); })]).finally(() => clearTimeout(t)); };
-        const [az, mb] = await Promise.all([bounded(azTask), bounded(mbTask)]);
-        done2(mb.concat(ottSubsFor(kind, idPath), az));
+        const [az, mb, tz] = await Promise.all([bounded(azTask), bounded(mbTask), bounded(tzTask)]);
+        done2(mb.concat(ottSubsFor(kind, idPath), az, tz));
       })().catch(e2 => { if (DBG) console.error('[subs] ERR: ' + String(e2 && e2.message).slice(0, 60)); done2([]); });
       return;
     }
