@@ -1,4 +1,5 @@
-version=1.34.515
+version=1.34.516
 build=pure-express-undici
 fix=nashville-warmsquare-extensionless-relay (vhIsVidy+vhSegNeedsRelay+vhRewrite)
-target=local-test-only (NO beamup deploy per user)
+bake=vidy_px_verified.json n=229 from 1.34.514-live /_vpool dump — deploy-e pool-reset nei
+deploy=beamup phoenix-build (user-approved); ts=2026-12-12T15:56:39Z

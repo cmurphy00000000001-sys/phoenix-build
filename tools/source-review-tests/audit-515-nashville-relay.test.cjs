@@ -82,11 +82,13 @@ test('515 RELAY: vhSegNeedsRelay — warmsquare target true, goldenkite false', 
 
 test('515 VER: version/deps/BUILD_ID + hot-lists intact', () => {
   const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.ok(/const VERSION = '1\.34\.515'/.test(src), 'version 515');
+  assert.ok(/const VERSION = '1\.34\.516'/.test(src), 'version 516');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.34.515');
+  const srvVer = (src.match(/const VERSION = '([^']+)'/) || [])[1];
+  assert.strictEqual(pkg.version, srvVer, 'package.json mirrors server VERSION');
   assert.deepStrictEqual(Object.keys(pkg.dependencies).sort(), ['express', 'undici'], 'pure build deps');
   const bi = fs.readFileSync(path.join(root, 'BUILD_ID'), 'utf8');
-  assert.ok(/NO beamup deploy per user/.test(bi), 'BUILD_ID: local-test-only flag');
+  assert.ok(/nashville-warmsquare-extensionless-relay/.test(bi), 'BUILD_ID records nashville fix');
+  assert.ok(/bake=vidy_px_verified\.json n=229/.test(bi), 'BUILD_ID records pool bake (no-reset)');
   assert.ok(src.includes("'miami,boise,nashville,munich,chicago,vegas,oakland,portland,reno'"), 'nashville hot-list intact (v514)');
 });
