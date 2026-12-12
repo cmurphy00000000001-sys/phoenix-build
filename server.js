@@ -28,7 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL, URLSearchParams } = require('url');
 
-const VERSION = '1.34.519';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
+const VERSION = '1.34.520';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
 if (!process.env.VYTARGET) process.env.VYTARGET = '220';
 if (!process.env.VYTGT_FRESH) process.env.VYTGT_FRESH = '220';
 if (!process.env.VYREADYAGE) process.env.VYREADYAGE = '1800000';
@@ -19589,7 +19589,20 @@ async function vhRewrite(body, target, origin) {
   // ★ v1.34.519 (Nashville): warmsquare DASH (.mpd XML) — HLS-লাইন-রিরাইটার ভুল-ধরে-না; XML-এ-প্রতি-URL:
   //   warmsquare → /vhs/ সেগ-রিলে (session-গেট), বাকি CDN সরাসরি (থ্রটল-শিকার v1.27.5-শিক্ষা)।
   if (vhIsDash(body)) {
-    return String(body).replace(/(https?:\/\/[^\s"'<>\[\]()]+)/g, m0 => {
+    // ★ v1.34.520 (লাইভ-MPD-মাপা): ম্যানিফেস্টে-কোনো-absolute-URL-ই-নেই — `<BaseURL>/fine/p/<tok>/</BaseURL>`
+    //   + SegmentTemplate-সব-relative (`10.1102341/init.webm?hu=…`) ⇒ ডিভাইস-আমাদের-origin-এ-resolve-করত=404।
+    //   BaseURL → আমাদের `/vhd/<b64(warmsquare-root)>/…` ডিরেক্টরি-রিলে: ডিভাইসের প্রতিটা-relative-সেগ-আমাদের-দিয়ে
+    //   (vhsServe-ইউনিয়ন: Range+HTML-guard+pool-fallback+affinity), টেমপ্লেট-$Number$-সাবস্টিটিউশন-ডিভাইসেই।
+    let _root = ''; try { _root = new URL(target).origin; } catch (e) { }
+    let xml0 = String(body);
+    if (_root && /warmsquare\.top$/i.test((new URL(_root).host))) {
+      xml0 = xml0.replace(/<BaseURL>([^<]*)<\/BaseURL>/gi, (m0, u1) => {
+        let abs = ''; try { abs = new URL(u1, target).toString(); } catch (e) { return m0; }
+        try { if (!/warmsquare\.top$/i.test(new URL(abs).host)) return m0; } catch (e) { return m0; }
+        return '<BaseURL>' + origin + '/vhd/' + Buffer.from(_root).toString('base64url') + '/' + abs.slice(_root.length) + '</BaseURL>';
+      });
+    }
+    return xml0.replace(/(https?:\/\/[^\s"'<>\[\]()]+)/g, m0 => {
       let h = ''; try { h = new URL(m0).hostname; } catch (e) { return m0; }
       if (/(?:^|\.)warmsquare\.top$/i.test(h)) return vhSegRelay(m0, origin);
       return m0;
@@ -20102,8 +20115,17 @@ async function vhServe(req, res, b64) {
   VH_C.set(ck, { ts: Date.now(), v: out });     // ★ ক্যাশে **কাঁচা** (স্ট্যাম্প-ছাড়া) থাকে
   if (process.env.VDBG) console.log('[vh] cold ' + (Date.now() - t0) + 'ms ' + body.length + 'B');
   VHG.serveOk++;   // v1.34.95
-  res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
+  res.writeHead(200, { 'content-type': vhIsDash(out) ? 'application/dash+xml' : 'application/vnd.apple.mpegurl', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });   // ★ v1.34.519/520: DASH-ও সঠিক content-type
   return res.end(vuStampPlaylist(out, origin));
+}
+// ★ v1.34.520: DASH-ডিরেক্টরি-রিলে — /vhd/<b64(origin)>/<পথ+কোয়েরি> → vhsServe-কে-সম্পূর্ণ-target-দিয়ে
+//   (Range/stream/pool-fallback/affinity/HTML-guard সব-পুনঃব্যবহার; host-affinity warmsquare-ভাগ-করা)
+function vhDirServe(req, res, b64root, rest) {
+  let root = ''; try { root = Buffer.from(b64root, 'base64url').toString('utf8'); } catch (e) { }
+  if (!/^https?:\/\/[a-z0-9.-]+\.[a-z]/i.test(root)) { try { res.writeHead(400); } catch (e) { } return res.end('bad'); }
+  let _q = ''; try { const qi = String(req.url || '').indexOf('?'); if (qi >= 0) _q = String(req.url).slice(qi); } catch (e) { }
+  const full = root.replace(/\/+$/, '') + '/' + String(rest || '').replace(/^\/+/, '') + _q;
+  return vhsServe(req, res, Buffer.from(full).toString('base64url'));
 }
 function vhFixCards(cards, origin) { // vidy-HLS কার্ডের url → /vh/ রিলে (বাকি সব অপরিবর্তিত)
   if (!origin) return cards;
@@ -21506,6 +21528,8 @@ const server = http.createServer((req, res) => FG_CONTEXT.run({ active: true }, 
     const vhR = p.match(/^\/vh\/([A-Za-z0-9_=-]{8,4000})\/p\.m3u8$/);
     const vhsR = p.match(/^\/vhs\/([A-Za-z0-9_=-]{8,4000})\/s\.bin$/);
     if (vhsR) return vhsServe(req, res, vhsR[1]);
+    const vhdR = p.match(/^\/vhd\/([A-Za-z0-9_=-]{6,400})\/(.+)$/);   // ★ v1.34.520: DASH-ডিরেক্টরি-রিলে
+    if (vhdR) return vhDirServe(req, res, vhdR[1], vhdR[2]);
     if (vhR) return vhServe(req, res, vhR[1]);
     const dhR = p.match(/^\/dh\/([A-Za-z0-9_=-]{8,4000})\/(?:p\.m3u8|s)$/);   // v1.30.0: Deadtoons রিলে
     if (dhR) return dhServe(req, res, dhR[1]);

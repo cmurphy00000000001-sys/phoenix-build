@@ -60,6 +60,20 @@ test('519 DASH-REWRITE: warmsquare-URL→/vhs/, অন্য-CDN-অক্ষত
   assert.ok(!/https?:\/\/[^"']*\bwarmsquare/.test(out.replace(/\/vhs\/[A-Za-z0-9_=-]+/g, '')), 'raw warmsquare নেই');
 });
 
+test('520 DASH-BASEURL: relative BaseURL → /vhd/ ডিরেক্টরি-রিলে (লাইভ-MPD-মাপা)', async () => {
+  const s = buildEnv();
+  vm.runInContext(extractFn('vhRewrite'), s);
+  vm.runInContext(extractFn('vhSegNeedsRelay'), s);
+  const mpd = `<?xml?><MPD><BaseURL>/fine/p/tokA/</BaseURL>
+  <SegmentTemplate initialization="10.1102341/init.webm?hu=1" media="10.1102341/$Number$.webm?hc=2" startNumber="1"/>
+  <BaseURL>https://darkcdn.example/dir/</BaseURL></MPD>`;
+  const out = await vm.runInContext(`vhRewrite(${JSON.stringify(mpd)}, 'https://sun1.warmsquare.top/fine/ma9y_sig.mpd?s=s1', 'https://own.example')`, s);
+  assert.ok(out.includes('/vhd/'), 'warmsquare BaseURL → /vhd/');
+  assert.ok(out.includes('https://own.example/vhd/'), 'আমাদের-origin-প্রিফিক্স');
+  assert.ok(out.includes('/fine/p/tokA/'), 'পথ-অক্ষত (b64-root-পরে)');
+  assert.ok(out.includes('https://darkcdn.example/dir/'), 'নন-warmsquare BaseURL অক্ষত');
+  assert.ok(out.includes('10.1102341/$Number$.webm'), 'টেমপ্লেট-অক্ষত (ডিভাইস-সাবস্টিটিউট-করবে)');
+});
 test('519 HLS-অক্ষত: m3u8-বডিতে-আগের-মতো (v515-আচরণ)', async () => {
   const s = buildEnv();
   vm.runInContext(extractFn('vhRewrite'), s);
@@ -75,6 +89,9 @@ test('519 SRC: dash content-type + soapbox slash-routes', () => {
   assert.ok(src.includes('/meta\/series\/trimz(?:%3A|:)') || src.includes('/meta/series/trimz(?:%3A|:)') || /\/meta\\\/series\\\/trimz\(%3A\|:\)/.test(src) || src.includes('meta/series/trimz(?:%3A|:)' ) || src.includes('meta\\/series\\/trimz(?:%3A|:)'), 'meta slash-form রেজেক্স');
   assert.ok(src.includes('if (!key || !body || !vhBodyOk(body)) return;'), 'vhCachePut MPD গ্রহণ');
   assert.ok(src.includes("racePool(target, 10, 8000, _sk2, b => vhBodyOk(b), hdr)"), 'pool-accept MPD গ্রহণ');
+  assert.ok(src.includes('function vhDirServe'), '/vhd/ ডিরেক্টরি-রিলে (vhsServe পুনঃব্যবহার)');
+  assert.ok(src.includes('if (vhdR) return vhDirServe(req, res, vhdR[1], vhdR[2]);'), '/vhd/ রুট-সংযুক্ত');
+  assert.ok((src.match(/vhIsDash\(out\)/g) || []).length >= 2, 'content-type দুই-serve-পথেই');
 });
 
 test('519 VER: version-mirror + bake অক্ষত', () => {
