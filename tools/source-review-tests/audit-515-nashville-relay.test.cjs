@@ -36,6 +36,7 @@ function buildEnv() {
   vm.runInContext(extractFn('vhIsVidy'), sandbox);
   vm.runInContext(extractFn('vhSegNeedsRelay'), sandbox);
   vm.runInContext(extractFn('vhRewrite'), sandbox);
+  vm.runInContext(extractFn('vhIsDash'), sandbox); // ★ v1.34.519: vhRewrite-এর DASH-গার্ড
   return sandbox;
 }
 

@@ -28,7 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL, URLSearchParams } = require('url');
 
-const VERSION = '1.34.518';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
+const VERSION = '1.34.519';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
 if (!process.env.VYTARGET) process.env.VYTARGET = '220';
 if (!process.env.VYTGT_FRESH) process.env.VYTGT_FRESH = '220';
 if (!process.env.VYREADYAGE) process.env.VYREADYAGE = '1800000';
@@ -2981,7 +2981,7 @@ async function vidyPlTrain(srv, px, vs) {   // ★ v1.34.108: **end-to-end playl
     if (!s0) return;
     const u = String(s0.url);
     const bb = plUnzip(await proxiedGet(px, u, 5000, { 'User-Agent': UA, 'Referer': VIDY_REFERER, 'Accept': '*/*', 'Accept-Encoding': 'gzip' }, null, true).catch(() => ''));
-    if (bb.indexOf('#EXTM3U') >= 0) {
+    if (vhBodyOk(bb)) {
       pxplRec(srv, px, true);
       try { VH_MINT.set(u, { px: px, ts: Date.now(), ctx: { srv: srv, tmdbId: '278', type: 'movie', s: '', e: '', title: '' } }); while (VH_MINT.size > 2000) VH_MINT.delete(VH_MINT.keys().next().value); if (VH_C.size > 800) _shrink(VH_C, 0.5); VH_C.set(u, { ts: Date.now(), raw: 1, body: bb, base: u }); } catch (e) { }
       if (DBG) console.error('[vhot] ' + srv + ' pl-ok ' + px);
@@ -19571,6 +19571,11 @@ function vhIsVidy(u, c) {
 }
 function vhRelay(u, origin) { return origin + '/vh/' + Buffer.from(String(u)).toString('base64url') + '/p.m3u8'; }
 function vhSegRelay(u, origin) { return origin + '/vhs/' + Buffer.from(String(u)).toString('base64url') + '/s.bin'; }
+// ★ v1.34.519 (ইউজার: "Nashville toh play hoi na... moviebox er moto token lagte pare"): warmsquare আসলে **DASH .mpd**
+//   দেয় (/fine/<tok> → 302 → সাইনড .mpd) — আগে-পুরো-পাইপলাইন #EXTM3U-শর্তে-মাপত ⇒ সফল-ফেচও-ফেলে-যেত ⇒
+//   serveFail → 302-direct → ডিভাইসে 403 = প্লে-নেই। এখন MPD-ও গ্রহণ (mint/remint/sib/cache সব-গেট)।
+function vhBodyOk(body) { const s = String(body || ''); return s.indexOf('#EXTM3U') >= 0 || /<MPD[\s>]/i.test(s); }
+function vhIsDash(body) { return /<MPD[\s>]/i.test(String(body || '').slice(0, 800)); }
 async function vhSegNeedsRelay(target, _body) {
   const host = (String(target || '').match(/^https?:\/\/([^/]+)/i) || [])[1] || '';
   if (/(?:^|\.)vividstone\.top$/i.test(host)) return true;
@@ -19581,6 +19586,15 @@ async function vhSegNeedsRelay(target, _body) {
   return false; // goldenkite ও বাকি CDN সেগমেন্ট প্লেয়ারের নিজস্ব IP+Referer-এ সরাসরি চলে
 }
 async function vhRewrite(body, target, origin) {
+  // ★ v1.34.519 (Nashville): warmsquare DASH (.mpd XML) — HLS-লাইন-রিরাইটার ভুল-ধরে-না; XML-এ-প্রতি-URL:
+  //   warmsquare → /vhs/ সেগ-রিলে (session-গেট), বাকি CDN সরাসরি (থ্রটল-শিকার v1.27.5-শিক্ষা)।
+  if (vhIsDash(body)) {
+    return String(body).replace(/(https?:\/\/[^\s"'<>\[\]()]+)/g, m0 => {
+      let h = ''; try { h = new URL(m0).hostname; } catch (e) { return m0; }
+      if (/(?:^|\.)warmsquare\.top$/i.test(h)) return vhSegRelay(m0, origin);
+      return m0;
+    });
+  }
   const segRelay = await vhSegNeedsRelay(target, body);
   // EXTINF identifies media segments even when their upstream URL ends in
   // .m3u8. Treating such URLs as playlists breaks Atlanta's video playback.
@@ -19827,7 +19841,7 @@ async function vhSibTry(target) {   // v1.34.112: sibling URL-gulo tader NIJER m
     let urls = (rec.byQ[m.q] || []).filter(u => u !== target && (!wantedSig || vhSig(u) === wantedSig));
     urls = [...new Set(urls)].slice(0, 5);
     if (!urls.length) return null;
-    for (const u of urls) { const ce = VH_C.get(u); if (ce && ce.raw && ce.body && Date.now() - ce.ts < VH_TTL && ce.body.indexOf('#EXTM3U') >= 0) return { body: ce.body, target: u }; }   // v1.34.115: harvest-warm sibling cache-hit (live fetch-er agei)
+    for (const u of urls) { const ce = VH_C.get(u); if (ce && ce.raw && ce.body && Date.now() - ce.ts < VH_TTL && vhBodyOk(ce.body)) return { body: ce.body, target: u }; }   // v1.34.115: harvest-warm sibling cache-hit (live fetch-er agei)
     const hdr = { 'User-Agent': UA, 'Referer': VIDY_REFERER, 'Accept': '*/*', 'Accept-Encoding': 'gzip' };
     return await new Promise(res => {
       let left = urls.length, done = false;
@@ -19835,9 +19849,9 @@ async function vhSibTry(target) {   // v1.34.112: sibling URL-gulo tader NIJER m
         const mm = VH_MINT.get(u); const px = mm && mm.px;
         if (!px) { if (!done && --left <= 0) res(null); return; }
         plFetchVia(px, u, 4500, hdr).then(bb => {
-          pxplRec(ctx.srv, px, !!(bb && bb.indexOf('#EXTM3U') >= 0));
+          pxplRec(ctx.srv, px, !!(bb && vhBodyOk(bb)));
           if (done) return;
-          if (bb && bb.indexOf('#EXTM3U') >= 0) { done = true; res({ body: bb, target: u }); } else if (--left <= 0) res(null);
+          if (bb && vhBodyOk(bb)) { done = true; res({ body: bb, target: u }); } else if (--left <= 0) res(null);
         }).catch(() => { if (!done && --left <= 0) res(null); });
       });
     });
@@ -19854,7 +19868,7 @@ async function vhGetPlaylist(target) {
     try {
       const m = VH_MINT.get(target);
       if (m && m.px && Date.now() - m.ts < 15 * 60 * 1000) {
-        for (let _a = 0; _a < 2; _a++) { const b2 = await plFetchVia(m.px, target, 7000, hdrGz).catch(() => ''); if (b2.indexOf('#EXTM3U') >= 0) { try { if (m.ctx && m.ctx.srv) pxplRec(m.ctx.srv, m.px, true); } catch (e2) { } return b2; } if (!_a) await new Promise(r => setTimeout(r, 400)); }   // v1.34.106: mint-node playlist-pass = single-egress প্রমাণ   // v1.34.99: mint-node 2x
+        for (let _a = 0; _a < 2; _a++) { const b2 = await plFetchVia(m.px, target, 7000, hdrGz).catch(() => ''); if (vhBodyOk(b2)) { try { if (m.ctx && m.ctx.srv) pxplRec(m.ctx.srv, m.px, true); } catch (e2) { } return b2; } if (!_a) await new Promise(r => setTimeout(r, 400)); }   // v1.34.106: mint-node playlist-pass = single-egress প্রমাণ   // v1.34.99: mint-node 2x
         try { if (m.ctx && m.ctx.srv) { const _me = PXPL.get(m.ctx.srv + '|' + m.px); if (!_me || !_me.ok) pxplRec(m.ctx.srv, m.px, false); } } catch (e2) { }   // v1.34.109: nijer URL-e fail — kintu prove-howya node-ke blip-e shasti noy (ok thakle chhar)
       }
     } catch (e) { }
@@ -19866,9 +19880,9 @@ async function vhGetPlaylist(target) {
       const _gkH = (String(target).match(/^https?:\/\/([^/]+)/i) || [])[1] || '';
       const _mintSrv = ((VH_MINT.get(target) || {}).ctx || {}).srv || '';
       const _sk2 = /(?:^|\.)goldenkite\.top$/i.test(_gkH) ? (/\/vdb\//.test(target) ? 'vidy:boise' : 'vidy:miami') : (_mintSrv ? ('vidy:' + _mintSrv) : null);   // v1.34.108 + v1.34.432: সব ৯ সার্ভারেই নিজের session-proved spool আগে
-      const x = await racePool(target, 10, 8000, _sk2, b => String(b || '').indexOf('#EXTM3U') >= 0, hdr);   // v1.34.95: 6→10
+      const x = await racePool(target, 10, 8000, _sk2, b => vhBodyOk(b), hdr);   // v1.34.95: 6→10
       const b2 = String((x && x.body) || '');
-      if (b2.indexOf('#EXTM3U') >= 0) { if (_sk2 && x && x.px) pxplRec(_sk2.slice(5), x.px, true); return b2; }
+      if (vhBodyOk(b2)) { if (_sk2 && x && x.px) pxplRec(_sk2.slice(5), x.px, true); return b2; }
     } catch (e) { }
     return '';
   })();
@@ -19901,9 +19915,9 @@ async function vhGetPlaylist(target) {
       entries.forEach(([px, meta]) => proxiedGet(px, target, _vtmo, hdrGz, null, true).then(b => {
         const b2 = plUnzip(b);
         const recSrv = _ctxSrv || meta.srvK;
-        if (recSrv) { if (b2.indexOf('#EXTM3U') >= 0) pxplRec(recSrv, px, true); else if (px === mintPx) pxplRec(recSrv, px, false); }
+        if (recSrv) { if (vhBodyOk(b2)) pxplRec(recSrv, px, true); else if (px === mintPx) pxplRec(recSrv, px, false); }
         if (done) return;
-        if (b2.indexOf('#EXTM3U') >= 0) { done = true; res(b2); } else if (--left <= 0) res('');
+        if (vhBodyOk(b2)) { done = true; res(b2); } else if (--left <= 0) res('');
       }).catch(() => { const recSrv = _ctxSrv || meta.srvK; if (recSrv && px === mintPx) pxplRec(recSrv, px, false); if (!done && --left <= 0) res(''); }));
     });
   })();
@@ -19920,7 +19934,7 @@ async function vhGetPlaylist(target) {
           else if (enc.indexOf('br') >= 0) { try { txt = require('zlib').brotliDecompressSync(buf).toString('utf8'); } catch (e) { } }
           else if (enc.indexOf('deflate') >= 0) { try { txt = require('zlib').inflateSync(buf).toString('utf8'); } catch (e) { } }
         }
-        if (txt && txt.indexOf('#EXTM3U') >= 0) return txt;
+        if (txt && vhBodyOk(txt)) return txt;
       }
     } catch (e) { }
     return '';
@@ -19961,7 +19975,7 @@ async function vhRemint(target, force) {   // v1.34.103: force => 45s-guard bypa
       if (nu && nu !== target) {
         const hdr2 = { 'User-Agent': UA, 'Referer': VIDY_REFERER, 'Accept': '*/*', 'Accept-Encoding': 'gzip' };   // v1.34.98
         const bb = await plFetchVia(fsx.px, nu, 8000, hdr2).catch(() => '');   // v1.34.109: fsx.px '@direct' hote pare
-        if (bb.indexOf('#EXTM3U') >= 0) return { body: bb, target: nu };
+        if (vhBodyOk(bb)) return { body: bb, target: nu };
       }
     }
   } catch (e) { }
@@ -20003,15 +20017,15 @@ async function vhRemint(target, force) {   // v1.34.103: force => 45s-guard bypa
           const _pair = _pairs.find(z => z.px === apx);
           const _url = _pair ? _pair.url : _pairs[0].url;
           plFetchVia(apx, _url, 5000, hdr).then(bb3 => {   // v1.34.109: '@direct' pair thakle direct-fetch (age proxiedGet('@direct') ENOTFOUND)
-            if (bb3.indexOf('#EXTM3U') >= 0) pxplRec(ctx.srv, apx, true); else if (_pair) pxplRec(ctx.srv, apx, false);   // fail shudhu nijer URL-ei ortho-boho
+            if (vhBodyOk(bb3)) pxplRec(ctx.srv, apx, true); else if (_pair) pxplRec(ctx.srv, apx, false);   // fail shudhu nijer URL-ei ortho-boho
             if (done) return;
-            if (bb3.indexOf('#EXTM3U') >= 0) { done = true; _winPx = apx; res(bb3); } else if (--left <= 0) res('');
+            if (vhBodyOk(bb3)) { done = true; _winPx = apx; res(bb3); } else if (--left <= 0) res('');
           }).catch(e => { if (apx === vr.px) _pe = (e && e.message) || 'err'; if (_pair) pxplRec(ctx.srv, apx, false); if (!done && --left <= 0) res(''); });
         });
       }).catch(() => '');
       const cand = { url: (_pairs.find(z => z.px === _winPx) || _pairs[0]).url };
-      if (b2.indexOf('#EXTM3U') < 0) { try { diag('vh', 'remint-x plfail ' + ctx.srv + ' via ' + vr.px + ' ' + _pe + ' len=' + b2.length); } catch (e) { } }   // v1.34.106: re-roll niche
-      if (b2.indexOf('#EXTM3U') >= 0) { try { diag('vh', 'remint ok ' + ctx.srv + ' via ' + (_winPx || vr.px)); } catch (e) { }
+      if (!vhBodyOk(b2)) { try { diag('vh', 'remint-x plfail ' + ctx.srv + ' via ' + vr.px + ' ' + _pe + ' len=' + b2.length); } catch (e) { } }   // v1.34.106: re-roll niche
+      if (vhBodyOk(b2)) { try { diag('vh', 'remint ok ' + ctx.srv + ' via ' + (_winPx || vr.px)); } catch (e) { }
       if (DBG) console.error('[vh] remint ok ' + ctx.srv + ' via ' + (_winPx || vr.px));
       return { body: b2, target: cand.url }; }
     } catch (e) { return null; }
@@ -20025,7 +20039,7 @@ async function vhRemint(target, force) {   // v1.34.103: force => 45s-guard bypa
 }
 function vhCachePut(key, body, base) {
   try {
-    if (!key || !body || String(body).indexOf('#EXTM3U') < 0) return;
+    if (!key || !body || !vhBodyOk(body)) return;
     if (VH_C.size > 800) _shrink(VH_C, 0.5);
     VH_C.set(key, { ts: Date.now(), raw: 1, body: body, base: base || key });
   } catch (e) { }
@@ -20035,7 +20049,7 @@ async function vhServe(req, res, b64) {
   if (!/^https?:\/\//.test(target)) { res.writeHead(400); return res.end('bad'); }
   const origin = originOf(req);
   const ck = target;
-  const _serveC = async ent => { let out = ent.v; if (ent.raw) { out = await vhRewrite(ent.body, ent.base || ck, origin); VH_C.set(ck, { ts: ent.ts, v: out }); } res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl', 'access-control-allow-origin': '*', 'cache-control': 'no-store' }); return res.end(vuStampPlaylist(out, origin)); };   // ★ v1.34.99: RAW (mint-warm) হলে এখন rewrite
+  const _serveC = async ent => { let out = ent.v; if (ent.raw) { out = await vhRewrite(ent.body, ent.base || ck, origin); VH_C.set(ck, { ts: ent.ts, v: out }); } res.writeHead(200, { 'content-type': vhIsDash(out) ? 'application/dash+xml' : 'application/vnd.apple.mpegurl', 'access-control-allow-origin': '*', 'cache-control': 'no-store' }); return res.end(vuStampPlaylist(out, origin)); }; // ★ v1.34.519: DASH-ও সঠিক content-type   // ★ v1.34.99: RAW (mint-warm) হলে এখন rewrite
   const hit = VH_C.get(ck);
   if (hit && Date.now() - hit.ts < VH_TTL) return _serveC(hit);
   const t0 = Date.now();
@@ -22013,8 +22027,8 @@ const server = http.createServer((req, res) => FG_CONTEXT.run({ active: true }, 
       }, e => { logReq(p, Date.now() - t0, 0, e && e.message); sendJson(res, 200, { streams: [] }); });
     }
     // ── catalog (search + genre + skip — NetHex-ধাঁচ):
-    // ── v1.34.497: Trimz meta (episode-তালিকা সহ)
-    if ((m = p.match(/^\/meta\/series\/trimz:([^:/]+)(?::\d+:\d+)?\.json$/))) {
+    // ── v1.34.497: Trimz meta (episode-তালিকা সহ) — ★ v1.34.519: Stremio আসলে trimz%3Aslug(/1/1) পাঠায় — কোলন-ফরম্যাট-ছিল-মাত্র
+    if ((m = p.match(/^\/meta\/series\/trimz(?:%3A|:)([^:/]+)(?:(?::|\/)\d+(?::|\/)\d+)?\.json$/))) {
       if (cfg.trimz === 0) return sendJson(res, 200, { meta: null });
       const t0 = Date.now();
       return TRZ_LIB.meta(decodeURIComponent(m[1])).then(meta => { logReq(p, Date.now() - t0, meta ? 1 : 0); sendJson(res, 200, { meta }); }, e => { logReq(p, Date.now() - t0, 0, e && e.message); sendJson(res, 200, { meta: null }); });
@@ -22088,8 +22102,8 @@ const server = http.createServer((req, res) => FG_CONTEXT.run({ active: true }, 
 cards => { unifyCards(cards, { tmdbId: Number(m[1]), type: 'movie', s: 0, e: 0 }).then(u => sendStreams(res, req.url, p, Date.now() - t0, u, RVA, cfg)); },
         e => { logReq(p, Date.now() - t0, 0, e && e.message, RVA); sendJson(res, 200, { streams: [] }); });
     }
-    // ── v1.34.497: Trimz স্ট্রিম (mux-HLS + mp4; রেফারার-গেট-নেই ⇒ ডিভাইস-সরাসরি)
-    if ((m = p.match(/^\/stream\/series\/trimz:([a-zA-Z0-9_-]+)(?::(\d+):(\d+))?\.json$/))) {
+    // ── v1.34.497: Trimz স্ট্রিম (mux-HLS + mp4; রেফারার-গেট-নেই ⇒ ডিভাইস-সরাসরি) — ★ v1.34.519: slash-form (/1/1) — লাইভ-প্রমাণিত (কোলন=২-কার্ড, স্ল্যাশ=০)
+    if ((m = p.match(/^\/stream\/series\/trimz(?:%3A|:)([a-zA-Z0-9_-]+)(?:(?::|\/)(\d+)(?::|\/)(\d+))?\.json$/))) {
       if (cfg.trimz === 0) return sendJson(res, 200, { streams: [] });
       const t0 = Date.now();
       return TRZ_LIB.streams(decodeURIComponent(m[1]), Number(m[2] || 1), Number(m[3] || 1)).then(v => { logReq(p, Date.now() - t0, v.length); sendJson(res, 200, { streams: v }); }, e => { logReq(p, Date.now() - t0, 0, e && e.message); sendJson(res, 200, { streams: [] }); });
