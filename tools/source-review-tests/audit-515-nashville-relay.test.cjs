@@ -82,7 +82,7 @@ test('515 RELAY: vhSegNeedsRelay — warmsquare target true, goldenkite false', 
 
 test('515 VER: version/deps/BUILD_ID + hot-lists intact', () => {
   const src = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.ok(/const VERSION = '1\.34\.516'/.test(src), 'version 516');
+  assert.ok(/const VERSION = '1\.34\.\d+'/.test(src), 'version line (★ v517-থেকে-নমনীয়)');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const srvVer = (src.match(/const VERSION = '([^']+)'/) || [])[1];
   assert.strictEqual(pkg.version, srvVer, 'package.json mirrors server VERSION');

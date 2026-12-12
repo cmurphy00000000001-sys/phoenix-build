@@ -28,7 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL, URLSearchParams } = require('url');
 
-const VERSION = '1.34.516';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
+const VERSION = '1.34.517';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
 if (!process.env.VYTARGET) process.env.VYTARGET = '220';
 if (!process.env.VYTGT_FRESH) process.env.VYTGT_FRESH = '220';
 if (!process.env.VYREADYAGE) process.env.VYREADYAGE = '1800000';
@@ -12853,7 +12853,7 @@ const PUB_BASE_DEF = process.env.PUBBASE || 'https://293c2a7d7dd6-phoenix.baby-b
 const m4uHostOf = u => ((String(u || '').match(/^https?:\/\/([^/]+)/) || [])[1] || '').toLowerCase();
 const m4uIsIpLocked = u => /(?:^|\.)googleusercontent\.com$|(?:^|\.)drive\.google\.com$/i.test(m4uHostOf(u));
 function m4uRelayUrl(u, origin) {
-  const base = String(origin || '').replace(/\/+$/, '') || PUB_BASE_DEF;
+  const base = String(origin || '').replace(/\/+$/, '') || selfPub() || PUB_BASE_DEF; // ★ v1.34.517: লার্নড-নিজ-অরিজিন-অগ্রাধিকার
   const ext = /\.mp4(?:\?|$)/i.test(String(u)) ? 'v.mp4' : 'v.mkv';
   return base + '/bfz/' + Buffer.from(String(u)).toString('base64url') + '/' + ext;
 }
@@ -12873,12 +12873,12 @@ const m4uDirectOk = u => /(?:^|\.)r2\.dev$/i.test(m4uHostOf(u)) || /(?:^|\.)r2\.
 const M4U_TD_LOC = new Map();      // mdisk/nexdrive url → {ts, links}
 const M4U_TD_USED = new Map();     // mdisk url → {ts, final}
 function m4uLazyUrl(u, origin) {
-  const base = String(origin || '').replace(/\/+$/, '') || PUB_BASE_DEF;
+  const base = String(origin || '').replace(/\/+$/, '') || selfPub() || PUB_BASE_DEF; // ★ v1.34.517: লার্নড-নিজ-অরিজিন-অগ্রাধিকার
   const ext = /\.mp4(?:\?|$)/i.test(String(u)) ? 'v.mp4' : 'v.mkv';
   return base + '/m4d/' + Buffer.from(String(u)).toString('base64url') + '/' + ext;
 }
 function m4uSeekUrl(u, origin) {   // ★ v1.34.35: GDrive/GDirect কার্ড → /m4g/ (ক্যাশ-ভিত্তিক HLS, আসল সিক)
-  const base = String(origin || '').replace(/\/+$/, '') || PUB_BASE_DEF;
+  const base = String(origin || '').replace(/\/+$/, '') || selfPub() || PUB_BASE_DEF; // ★ v1.34.517: লার্নড-নিজ-অরিজিন-অগ্রাধিকার
   const _b = Buffer.from(String(u)).toString('base64url');
   try { gdWarm(String(u), _b); } catch (e) { } // ★ v1.34.85: card toiri howar songe songei warm suru (list assembly-r somoytuku head-start)
   return base + '/m4g/' + _b + '/v.m3u8';
@@ -17039,7 +17039,7 @@ async function bfStreams(tmdbId, title, type, s, e, origin, maxh, imdbHint = '',
   const isTv = type === 'series';
   const SE = Math.max(1, parseInt(s, 10) || 1), EP = Math.max(1, parseInt(e, 10) || 1);
   const tS = Date.now(); const WS = 4000; const lS = () => Math.max(250, WS - (Date.now() - tS)); // ★ v1.17.26 (ইউজার: "4-5s e howar kotha"): ৯.৪s→৫.২s — BF একাই গোটা উত্তরের সময় ঠিক করত
-  const pubBase = String(origin || VSP_PUB || 'https://293c2a7d7dd6-phoenix.baby-beamup.club').replace(/\/+$/, '');
+  const pubBase = String(origin || VSP_PUB || selfPub() || 'https://293c2a7d7dd6-phoenix.baby-beamup.club').replace(/\/+$/, ''); // ★ v1.34.517: লার্নড-নিজ-অরিজিন-অগ্রাধিকার
   try {
     const T = String(title || '').trim() || (typeof tmdbId === 'number' && tmdbId > 0 ? await nameForTmdb(tmdbId, isTv ? 'series' : 'movie').catch(() => '') : '');
     if (!T || lS() < 3000) return [];
@@ -18622,11 +18622,14 @@ function logReq(path, ms, n, err, ua) {
   }
   if (reqLog.length > 60) reqLog.shift();
 }
-function originOf(req) { // beamup-প্রক্সি-Host-হেডার-মাঝে-মাঝে-অভ্যন্তরীণ-নাম (ডট-হীন) → পরিচিত-পাবলিক-ডোমেইন; লোকাল-পরীক্ষায়-http
+let SELF_PUB = ''; // ★ v1.34.517 (ইউজার: "workspace theke gele cholbe na"): আসল-ট্রাফিকের Host থেকে লার্নড-নিজ-পাবলিক-অরিজিন — legacy-hardcode-নির্ভরতা-শেষ
+function selfPub() { return SELF_PUB; }
+function originOf(req) { // beamup-প্রক্সি-Host-হেডার-মাঝে-মাঝে-অভ্যন্তরীণ-নাম (ডট-হীন) → লার্নড-নিজ-অরিজিন; লোকাল-পরীক্ষায়-http
   const h = req.headers || {};
   let host = String(h['x-forwarded-host'] || '').split(',')[0].trim() || String(h.host || '');
   let proto = String(h['x-forwarded-proto'] || '').split(',')[0].trim() || (/^(127\.|localhost|\[)/.test(host) ? 'http' : 'https');
-  if (!host || host.indexOf('.') < 0) { host = '293c2a7d7dd6-phoenix.baby-beamup.club'; proto = 'https'; } // অভ্যন্তরীণ-নাম → পাবলিক
+  if (host && host.indexOf('.') > 0 && /(?:^|\.)baby-beamup\.club$/i.test(host)) SELF_PUB = proto + '://' + host; // ★ v1.34.517: নিজ-অরিজিন-লার্ন
+  if (!host || host.indexOf('.') < 0) { if (SELF_PUB) return SELF_PUB; host = '293c2a7d7dd6-phoenix.baby-beamup.club'; proto = 'https'; } // অভ্যন্তরীণ-নাম → লার্নড-নিজ-অরিজিন ★v1.34.517 (legacy-default-শুধু-শেষ-অবলম্বন)
   return proto + '://' + host;
 }
 function sendJson(res, code, obj) {
@@ -20166,6 +20169,7 @@ function gwRewriteBody(body, origin) {
     for (const c of arr) {
       let u = String((c && c.url) || '');
       if (/^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\//i.test(u)) { u = u.replace(/^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?/i, origin); c.url = u; n++; } // v1.34.31: bg-fetch-এ internal origin (127.0.0.1:6089) দিয়ে বানানো কার্ড user-origin-এ ফেরত (মাপা লিক: /dh/, /vsp/)
+      if (/^https?:\/\/293c2a7d7dd6-phoenix\.baby-beamup\.club\//i.test(u)) { u = u.replace(/^https?:\/\/293c2a7d7dd6-phoenix\.baby-beamup\.club/i, origin); c.url = u; n++; } // ★ v1.34.517: legacy-PUB-base-কার্ড → নিজ-অরিজিন (self-contained; /t/ টোকেন GW_KEY-ভাগ-করা — লাইভ-200-প্রমাণিত)
       if (u.indexOf(origin + '/') !== 0) continue;
       let rest = u.slice(origin.length);             // '/mm/..../mini.m3u8?r=1' বা পুরোনো '/t/<tok>/x.m3u8'
       // ★ v1.27.1: আগেই-টোকেন-করা লিংক (ক্যাপচার-রিপ্লে / জমা-বডি) হলেও **নতুন** টোকেন পাবে
@@ -22509,9 +22513,9 @@ setInterval(() => { nxBenchHealth(); }, 15000).unref();
   }
   // v1.15.18 (r68b ইউজার-অনুমোদিত): রেপ্লিকা-জাগ্রত নিজ-পিং — প্রতি-৪মিনিটে নিজের-পাবলিক-URL-এ /_health
   // (স্কেল-টু-জিরো/নিষ্ক্রিয়তা-ঘুম-বন্ধ; রাউটার-সর্বদা-গরম) + warmBases (রেজলভার/শিশুর-সকেট-DNS+TLS-হাত গরম — ঠান্ডা-১ম-ট্যাপের-মূল-কারণ)
-  const SELF_URL = String(process.env.SELFPING_URL || 'https://293c2a7d7dd6-phoenix.baby-beamup.club/_health');
+  const SELF_URL_ENV = String(process.env.SELFPING_URL || ''); // ★ v1.34.517: env-অনুপস্থিতে-লার্নড-নিজ-অরিজিন (legacy-hardcode-শেষ-অবলম্বন)
   const SELF_SEC = Math.max(60, Number(process.env.SELFPING_SEC || 180)); // v1.15.19: ৪মিন→৩মিন
-  const selfPing = () => { directGet(SELF_URL, 8000).then(() => { if (DBG) console.error('[selfping] ok ' + SELF_URL); }).catch(() => {}); try { warmBases(); } catch (e) {} };
+  const selfPing = () => { const SU = SELF_URL_ENV || ((selfPub() || 'https://293c2a7d7dd6-phoenix.baby-beamup.club') + '/_health'); directGet(SU, 8000).then(() => { if (DBG) console.error('[selfping] ok ' + SU); }).catch(() => {}); try { warmBases(); } catch (e) {} };
   setInterval(selfPing, SELF_SEC * 1000).unref();
   setTimeout(selfPing, 20000).unref(); // বুটের-২০সে-পরেই-প্রথম-পিং
   setInterval(probePool, 300000).unref();
