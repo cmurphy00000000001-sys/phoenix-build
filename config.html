@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Configuration</title>
+<style>
+:root{
+  --bg:#0e0e12;
+  --bg2:#08080b;
+  --surface:#16161c;
+  --surface2:#1e1e26;
+  --card:#16161d;
+  --card2:#1c1c25;
+  --line:#2b2b36;
+  --line2:#3e3e4e;
+  --tx:#f5f5f8;
+  --tx-sub:#d2d2de;
+  --mut:#9494a6;
+  --mut2:#68687a;
+  --red:#e11d48;
+  --red2:#ef4444;
+  --red-soft:#fda4af;
+  --ac:#913fe2;
+  --ac-light:#a855f7;
+  --ac-soft:#c4b5fd;
+  --ok:#10b981;
+  --gold:#fbbf24;
+  --bad:#f43f5e;
+  --gra:linear-gradient(135deg,#e11d48 0%,#913fe2 100%);
+  --gra-red:linear-gradient(135deg,#ef4444 0%,#be123c 100%);
+  --r:13px;
+  --rs:10px;
+  --ez:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg2)}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(950px 440px at 85% -8%,rgba(225,29,72,.13),transparent 60%),
+    radial-gradient(850px 440px at -5% 18%,rgba(145,63,226,.11),transparent 58%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  background-color:var(--bg2);
+  color:var(--tx);
+  font:14px/1.55 "Inter","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(225,29,72,.35);color:#fff}
+:focus-visible{outline:2px solid rgba(225,29,72,.75);outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:rgba(148,148,166,.26) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(148,148,166,.26);border-radius:20px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(148,148,166,.46)}
+::-webkit-scrollbar-track{background:transparent}
+a{color:var(--red-soft);text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+
+/* ── App shell ── */
+.frame{display:flex;max-width:1000px;margin:0 auto;min-height:100vh}
+.side{
+  width:214px;flex:0 0 214px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:20px 12px;display:flex;flex-direction:column;gap:8px;
+  border-right:1px solid var(--line);
+  background:rgba(14,14,18,.88);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  scrollbar-width:none;
+}
+.side::-webkit-scrollbar{display:none}
+.main{flex:1;min-width:0;padding:22px 24px 64px}
+
+/* nav */
+.nav{display:flex;flex-direction:column;gap:4px}
+.nv{
+  position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;
+  color:var(--mut);font-weight:650;font-size:13.5px;border:1px solid transparent;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+  text-align:left;width:100%;
+}
+.nv svg{width:17px;height:17px;flex:0 0 17px;opacity:.82;transition:opacity .16s ease}
+.nv:hover{background:rgba(255,255,255,.045);color:var(--tx)}
+.nv:hover svg{opacity:1}
+.nv.on{
+  background:linear-gradient(90deg,rgba(225,29,72,.16) 0%,rgba(145,63,226,.10) 100%);
+  color:#fff;border-color:rgba(225,29,72,.34);
+}
+.nv.on svg{opacity:1;color:var(--red-soft)}
+.nv .bd{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--mut);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:20px;padding:2px 8px;min-width:22px;text-align:center}
+.nv.on .bd{color:#fff;background:rgba(225,29,72,.28);border-color:rgba(253,164,175,.30)}
+.sidefoot{margin-top:auto;padding:12px 8px 4px;font-size:11px;color:var(--mut2);line-height:1.65;border-top:1px solid var(--line)}
+.side-cta{
+  margin-top:10px;padding:10px;border-radius:12px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:7px;
+}
+.side-cta .sc-stat{font-size:11px;color:var(--mut);line-height:1.35}
+.side-cta .sc-stat strong{color:var(--tx);font-weight:750}
+.side-cta .btn{padding:8px 10px;font-size:12px;border-radius:9px;width:100%}
+
+/* ── Compact action bar on Sources ── */
+.quickbar{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.quickbar .btn{padding:9px 16px;font-size:13px;border-radius:10px}
+
+/* panels — bounded comfortable width so cards are never overly wide */
+.panel{display:none;max-width:740px}
+.panel.on{display:block;animation:fadeIn .16s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#tab-srv{max-width:640px}
+#tab-srv .card{padding:12px 14px;margin-bottom:10px}
+#tab-srv .src-hd{gap:8px}
+#tab-srv .s-name{font-size:14.5px}
+#tab-srv .srvgrid{gap:8px}
+#tab-srv .srv{padding:9px 11px}
+#tab-tune{max-width:780px}
+#tab-ins{max-width:660px}
+
+.phdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ptitle{font-size:20px;font-weight:850;letter-spacing:-.25px;margin:0 0 3px}
+.psub{color:var(--mut);font-size:13px;margin:0;max-width:580px}
+
+/* source filter toolbar */
+.toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:9px 11px;margin-bottom:13px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);
+}
+.ssearch{
+  flex:1 1 190px;min-width:150px;display:flex;align-items:center;gap:8px;
+  background:#0e0e13;border:1px solid var(--line);border-radius:9px;padding:7px 10px;
+  transition:border-color .16s ease;
+}
+.ssearch:focus-within{border-color:var(--red)}
+.ssearch svg{width:15px;height:15px;color:var(--mut);flex:0 0 15px}
+.ssearch input{width:100%;background:none;border:none;outline:none;color:var(--tx);font:inherit;font-size:12.5px}
+.ssearch input::placeholder{color:var(--mut2)}
+.catpills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.catp{
+  padding:5.5px 10.5px;border-radius:999px;font-size:11.5px;font-weight:700;
+  color:var(--mut);background:rgba(255,255,255,.04);border:1px solid var(--line);
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
+}
+.catp:hover{color:var(--tx);border-color:var(--line2)}
+.catp.on{background:var(--gra-red);color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(225,29,72,.28)}
+.card.src-hidden,.card.tune-hidden{display:none}
+.fbtn.has-f{color:#f3e8ff;border-color:rgba(168,85,247,.50);background:rgba(145,63,226,.14)}
+.src-empty{
+  display:none;padding:24px 16px;text-align:center;border-radius:14px;
+  border:1px dashed var(--line2);background:var(--surface);color:var(--mut);font-size:13px;margin-top:8px;
+}
+.src-empty.on{display:block}
+
+/* cards — compact, rock-solid, zero hover jump */
+.card{
+  position:relative;min-width:0;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 15px;margin-bottom:10px;
+  transition:border-color .16s ease,background-color .16s ease;
+}
+.card:hover{border-color:var(--line2);background:var(--card2)}
+#srcGrid .card{padding:12px 15px}
+#srcGrid .card:not(.off){border-color:rgba(255,255,255,.10)}
+#srcGrid .card:not(.off):hover{border-color:rgba(225,29,72,.42)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.grid2 .card{margin-bottom:0}
+
+/* source / server / tune row */
+.src-hd{display:flex;align-items:center;gap:10px;min-width:0}
+.s-body{flex:1;min-width:0}
+.s-name{font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--tx)}
+.s-sub,.s-desc{color:var(--mut);font-size:12px;margin-top:2px;line-height:1.42}
+.stag{
+  font-size:10px;font-weight:750;letter-spacing:.2px;padding:1.5px 7px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);
+}
+.stag.ms{color:#fda4af;border-color:rgba(225,29,72,.28);background:rgba(225,29,72,.08)}
+.stag.an{color:#c4b5fd;border-color:rgba(168,85,247,.30);background:rgba(145,63,226,.10)}
+.stag.ddl{color:#6ee7b7;border-color:rgba(16,185,129,.28);background:rgba(16,185,129,.08)}
+.stune{
+  flex:0 0 auto;font-size:11.5px;font-weight:750;color:var(--ac-soft);
+  padding:5px 10px;border-radius:9px;border:1px solid rgba(168,85,247,.28);
+  background:rgba(145,63,226,.10);transition:all .15s ease;
+}
+.stune:hover{color:#fff;border-color:rgba(168,85,247,.62);background:rgba(145,63,226,.24)}
+
+/* switch */
+.sw{
+  width:44px;height:24px;flex:0 0 44px;border-radius:20px;
+  background:rgba(255,255,255,.10);position:relative;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease;
+  border:1px solid rgba(255,255,255,.10);
+}
+.sw::after{
+  content:'';position:absolute;top:2.5px;left:2.5px;width:17px;height:17px;border-radius:50%;
+  background:#cfd0dc;transition:transform .18s var(--ez),background .18s ease;box-shadow:0 1px 4px rgba(0,0,0,.45);
+}
+.sw.on{background:var(--gra);border-color:rgba(253,164,175,.38)}
+.sw.on::after{transform:translateX(20px);background:#fff}
+.card.off{border-color:rgba(255,255,255,.05);background:#121217}
+.card.off .s-name,.card.off .s-sub,.card.off .stune,.card.off .fbtn{opacity:.4}
+.card.off .fzone{display:none}
+
+/* chips & accordions */
+.card .fzone{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .2s ease,opacity .16s ease}
+.card.open .fzone{grid-template-rows:1fr;opacity:1}
+.card.off .fzone{display:none}
+.finner{min-height:0;overflow:hidden;padding-top:12px;margin-top:12px;border-top:1px dashed var(--line);transition:padding-top .18s ease,margin-top .18s ease,border-color .18s ease}
+.card:not(.open) .finner{padding-top:0;margin-top:0;border-top-color:transparent}
+.fbtn{flex:0 0 auto;transition:color .15s ease,border-color .15s ease,background .15s ease}
+#tuneHost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start}
+#tuneHost .card{margin-bottom:0;padding:10px 12px}
+#tuneHost .src-hd{gap:8px}
+#tuneHost .s-name{font-size:13.5px}
+#tuneHost .fbtn{padding:4.5px 9px;font-size:11px}
+@media (min-width:881px){#tuneHost .card.open{grid-column:span 2}}
+.card.open .fbtn{color:#fff;border-color:rgba(168,85,247,.52);background:rgba(145,63,226,.18)}
+.fgroup{background:#111116;border:1px solid var(--line);border-radius:11px;padding:10px 12px 11px;margin-top:9px}
+.finner .fgroup:first-child{margin-top:0}
+.fgroup .fh{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.flab{font-size:10.5px;font-weight:800;letter-spacing:.8px;color:var(--mut);text-transform:uppercase;margin-bottom:0}
+.flab em{font-style:normal;color:var(--mut2);letter-spacing:.2px;text-transform:none;font-weight:600}
+.fcnt{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.4px;color:var(--mut2);background:rgba(255,255,255,.06);border-radius:20px;padding:2.5px 9px}
+.fgroup.filtered .fcnt{color:#f3e8ff;background:rgba(145,63,226,.32);border:1px solid rgba(196,181,253,.30)}
+.fclr{font-size:10.5px;font-weight:750;color:var(--mut2);padding:3px 8px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s ease,color .15s ease,background .15s ease}
+.fgroup.filtered .fclr{opacity:1;pointer-events:auto}
+.fclr:hover{color:var(--red-soft);background:rgba(225,29,72,.16)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5.5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);font-size:11.5px;font-weight:700;cursor:pointer;user-select:none;transition:border-color .15s ease,color .15s ease,background .15s ease}
+.chip::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--ac-light);opacity:0;flex:0 0 5px;transition:opacity .15s ease}
+.chip:hover{border-color:rgba(168,85,247,.50);color:var(--tx)}
+.chip.on{border-color:rgba(168,85,247,.62);background:rgba(145,63,226,.22);color:#f3e8ff}
+.chip.on::before{opacity:1}
+.lbadge{position:relative;display:inline-block;width:26px;height:18px;flex:0 0 26px;border-radius:4px;
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.45);overflow:hidden}
+.lbadge::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.30)}
+.lcode{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;
+  font-size:7.5px;font-weight:900;letter-spacing:.2px;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8)}
+.chip.hasbadge{gap:7px;padding-left:6px}
+.chip:not(.on) .lbadge{opacity:.66;filter:saturate(.78)}
+.chip.on .lbadge,.chip:hover .lbadge{opacity:1;filter:none}
+.chip.all.on{border-color:rgba(225,29,72,.58);background:rgba(225,29,72,.18);color:#ffe4e6}
+.chip.all.on::before{background:var(--red2)}
+.chips.seg{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.seg .chip{border:none;background:transparent;border-radius:8px;padding:5px 12px}
+.seg .chip::before{display:none}
+.seg .chip:hover{background:rgba(255,255,255,.06)}
+.seg .chip.on{background:var(--gra);color:#fff}
+.fhint{color:var(--mut2);font-size:11.5px;margin-top:9px}
+
+/* server tiles */
+.srvgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#rtGrid,#cjGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.srv{
+  border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;
+  transition:border-color .15s ease,background .15s ease;
+  background:#111116;position:relative;overflow:hidden;
+}
+.srv:hover{border-color:var(--line2)}
+.srv .n{font-weight:800;font-size:13.5px}
+.srv .d{color:var(--mut2);font-size:10.5px;margin-top:2px;line-height:1.4}
+.srv.on{border-color:rgba(225,29,72,.46);background:linear-gradient(135deg,rgba(225,29,72,.14),rgba(145,63,226,.10))}
+.srv.on::before{content:'';position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--red2);box-shadow:0 0 8px rgba(239,68,68,.85)}
+.srvrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.mini{padding:6px 12px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:12px;font-weight:750;color:var(--tx-sub);transition:all .15s ease}
+.mini:hover{color:#fff;border-color:rgba(225,29,72,.52);background:rgba(225,29,72,.12)}
+
+/* install */
+.url{
+  width:100%;background:#0a0a0f;border:1px solid var(--line2);border-radius:11px;color:#f5d0fe;
+  font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px 13px;resize:none;word-break:break-all;outline:none;
+  transition:border-color .16s ease;
+}
+.url:focus{border-color:var(--red)}
+.btnrow{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:11px;font-weight:800;font-size:13.5px;transition:all .16s ease;border:1px solid var(--line2)}
+.btn.pri{background:var(--gra-red);color:#fff;border-color:rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(225,29,72,.30)}
+.btn.pri:hover{filter:brightness(1.08);box-shadow:0 8px 24px rgba(225,29,72,.42)}
+.btn.gho{background:rgba(255,255,255,.035);color:var(--tx-sub)}
+.btn.gho:hover{border-color:rgba(168,85,247,.52);color:#fff;background:rgba(145,63,226,.14)}
+.steps{margin-top:16px;display:grid;gap:8px}
+.step{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:12.5px}
+.step i{font-style:normal;flex:0 0 22px;height:22px;border-radius:7px;background:rgba(225,29,72,.20);border:1px solid rgba(225,29,72,.35);color:#fecdd3;font-weight:800;font-size:11.5px;display:flex;align-items:center;justify-content:center}
+.summ{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.summ .chip{cursor:default;font-size:11px;padding:5px 10px}
+
+/* Live TV & Sports tabs */
+#tab-ltv,#tab-spt{max-width:740px}
+.ltv-inp{
+  width:100%;height:38px;padding:0 12px;border-radius:10px;
+  border:1px solid var(--line);background:#0e0e13;color:var(--tx);
+  font:inherit;font-size:13px;outline:none;transition:border-color .16s ease;
+}
+.ltv-inp:focus{border-color:var(--red)}
+.ltv-inp::placeholder{color:var(--mut2)}
+.ltv-body{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.ltv-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.info-note{
+  padding:10px 13px;margin-bottom:12px;border-radius:11px;
+  background:rgba(145,63,226,.08);border:1px solid rgba(168,85,247,.26);
+  color:var(--tx-sub);font-size:12px;line-height:1.48;
+}
+.info-note strong{color:#f3e8ff;font-weight:750}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);
+  background:#191922;border:1px solid rgba(225,29,72,.52);color:#fff;
+  border-radius:999px;padding:9px 20px;font-size:13px;font-weight:750;opacity:0;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;z-index:20;box-shadow:0 12px 32px rgba(0,0,0,.55);
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── mobile: clean full tab header without logo clutter ── */
+@media (max-width:880px){
+  .frame{display:block}
+  .side{
+    width:auto;height:auto;position:sticky;top:0;z-index:9;flex-direction:column;align-items:stretch;
+    padding:8px 10px;overflow:visible;
+    background:rgba(14,14,18,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-right:none;border-bottom:1px solid var(--line);
+  }
+  .sidefoot,.side-cta{display:none}
+  .nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;gap:5px}
+  .nv{justify-content:center;flex-direction:column;gap:3px;padding:7px 4px;border-radius:10px;font-size:11px;text-align:center}
+  .nv svg{width:15px;height:15px;flex-basis:15px}
+  .nv .bd{margin-left:0;font-size:9.5px;padding:1px 6px}
+  .main{padding:14px 12px 48px}
+  .panel,#tab-srv,#tab-tune,#tab-ltv,#tab-spt,#tab-ins{max-width:100%}
+  .ptitle{font-size:18.5px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  #tuneHost{grid-template-columns:minmax(0,1fr)}
+  .srvgrid,#rtGrid,#cjGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:12px 13px}
+  .src-hd{gap:9px}
+  .stune{padding:5px 8px;font-size:11px}
+  .sw{width:40px;height:22px;flex-basis:40px}
+  .sw.on::after{transform:translateX(18px)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="side">
+    <nav class="nav" id="nav">
+      <button class="nv on" data-t="src"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Sources<span class="bd" id="bdSrc"></span></button>
+      <button class="nv" data-t="srv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Servers<span class="bd" id="bdSrv"></span></button>
+      <button class="nv" data-t="tune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Tune<span class="bd" id="bdTune"></span></button>
+      <button class="nv" data-t="ltv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>Live TV<span class="bd" id="bdLtv"></span></button>
+      <button class="nv" data-t="spt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a14.5 14.5 0 0 0 0 18M3 12h18"/></svg>Sports<span class="bd" id="bdSpt"></span></button>
+      <button class="nv" data-t="ins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Install</button>
+    </nav>
+    <div class="side-cta" id="sideCta">
+      <div class="sc-stat" id="sideStat"><strong>Ready</strong> · default setup</div>
+      <a class="btn pri" id="sideInst" href="#">Install Addon</a>
+      <button class="btn gho" id="sideCopy" type="button">Copy Manifest URL</button>
+    </div>
+    <div class="sidefoot"><span id="ver"></span><br>@bread_eating_studio</div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ═══ SOURCES ═══ -->
+    <section class="panel on" id="tab-src">
+      <div class="quickbar">
+        <a class="btn pri" id="heroInst" href="#">Install Addon</a>
+        <button class="btn gho" id="heroCopy" type="button">Copy URL</button>
+        <button class="btn gho" id="heroGoIns" type="button">Manifest &amp; Summary →</button>
+      </div>
+
+      <div class="phdr">
+        <div>
+          <div class="ptitle">Sources</div>
+          <p class="psub">Toggle which providers run when you open a title. Active sources resolve in parallel.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="ssearch" aria-label="Filter sources">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="srcSearch" type="search" placeholder="Search sources, HLS, MKV, anime..." autocomplete="off">
+        </label>
+        <div class="catpills" id="srcCats">
+          <button class="catp on" type="button" data-cat="all">All</button>
+          <button class="catp" type="button" data-cat="ms">Movies &amp; Series</button>
+          <button class="catp" type="button" data-cat="an">Anime &amp; Toons</button>
+          <button class="catp" type="button" data-cat="ddl">Direct MKV / DDL</button>
+        </div>
+        <button class="mini" id="srcAllOn" type="button">Enable all</button>
+      </div>
+      <div class="grid2" id="srcGrid"></div>
+      <div class="src-empty" id="srcEmpty">No sources match your search. <button class="mini" id="srcClrFilter" type="button" style="margin-left:8px">Show all</button></div>
+    </section>
+
+    <!-- ═══ SERVERS ═══ -->
+    <section class="panel" id="tab-srv">
+      <div class="phdr">
+        <div>
+          <div class="ptitle">Servers</div>
+          <p class="psub">Select which servers each multi-server source uses. Turning a server off excludes it from that source.</p>
+        </div>
+      </div>
+      <div class="card" id="srvCard">
+        <div class="src-hd">
+          <div class="s-body">
+            <div class="s-name">Vidy <span class="stag" id="srvCntTag">9 / 9</span></div>
+            <div class="s-sub">Primary streaming servers — toggle individual regions or use Primaries</div>
+          </div>
+          <button class="mini" id="srvTgl" style="margin-left:auto">Show &#x25be;</button>
+        </div>
+        <div class="fzone"><div class="finner">
+          <div class="srvrow">
+            <button class="mini" id="srvAll">All</button>
+            <button class="mini" id="srvPri">Primaries</button>
+            <button class="mini" id="srvNone">None</button>
+          </div>
+          <div class="srvgrid" id="srvGrid"></div>
+        </div></div>
+      </div>
+      <div class="card" id="rtCard">
+        <div class="src-hd">
+          <div class="s-body">
+            <div class="s-name">RareToons <span class="stag" id="rtCntTag">2 / 2</span></div>
+            <div class="s-sub">Choose MQ HLS or Pixeldrain direct MKV servers</div>
+          </div>
+          <button class="mini" id="rtTgl" style="margin-left:auto">Show &#x25be;</button>
+        </div>
+        <div class="fzone"><div class="finner">
+          <div class="srvgrid" id="rtGrid"></div>
+        </div></div>
+      </div>
+      <div class="card" id="cjCard">
+        <div class="src-hd">
+          <div class="s-body">
+            <div class="s-name">CineJoy <span class="stag" id="cjCntTag">4 / 4</span></div>
+            <div class="s-sub">Adaptive HLS CDN servers</div>
+          </div>
+          <button class="mini" id="cjTgl" style="margin-left:auto">Show &#x25be;</button>
+        </div>
+        <div class="fzone"><div class="finner">
+          <div class="srvrow"><button class="mini" id="cjAll">All</button><button class="mini" id="cjNone">None</button></div>
+          <div class="srvgrid" id="cjGrid"></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ═══ TUNE ═══ -->
+    <section class="panel" id="tab-tune">
+      <div class="phdr">
+        <div>
+          <div class="ptitle">Tune</div>
+          <p class="psub">Optional per-source quality and audio language filters. Tap <b>Filters</b> on any source to narrow its results; "All" keeps everything enabled.</p>
+        </div>
+        <div class="catpills">
+          <button class="mini" id="tuneExpand" type="button">Expand all</button>
+          <button class="mini" id="tuneCollapse" type="button">Collapse all</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="ssearch" aria-label="Search tune sources">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="tuneSearch" type="search" placeholder="Find a source to filter (e.g. MovieBox, 4kHdHub, BingeBang)..." autocomplete="off">
+        </label>
+        <div class="catpills">
+          <button class="catp" id="tuneOnlyFiltered" type="button">Only filtered</button>
+        </div>
+      </div>
+      <div id="tuneHost"></div>
+      <div class="src-empty" id="tuneEmpty">No sources match your Tune filter. <button class="mini" id="tuneClrSearch" type="button" style="margin-left:8px">Show all</button></div>
+    </section>
+
+    <!-- ═══ LIVE TV ═══ -->
+    <section class="panel" id="tab-ltv">
+      <div class="phdr">
+        <div>
+          <div class="ptitle">Live TV</div>
+          <p class="psub">Customize ClownTV (28,000+ channels across 37 categories including 18+) &amp; JioTV+ (India), pick categories or separate Home rows.</p>
+        </div>
+      </div>
+
+      <div class="card" id="ltvCard">
+        <div class="src-hd">
+          <div class="s-body">
+            <div class="s-name">ClownTV</div>
+            <div class="s-desc">28,000+ live channels across 37 categories (incl. 18+) with search &amp; Phoenix stream cards</div>
+          </div>
+          <div class="sw on" id="sw-ltv"></div>
+        </div>
+        <div class="ltv-body" id="ltvCatalogBody">
+          <div class="fgroup">
+            <div class="fh"><div class="flab">Catalog Name <em>· shown in Stremio Home / Discover</em></div></div>
+            <input class="ltv-inp" id="ltvName" type="text" maxlength="40" placeholder="ClownTV" autocomplete="off" spellcheck="false">
+          </div>
+          <div id="ltvLayoutHost"></div>
+        </div>
+      </div>
+
+      <div class="card" id="ltvCatsCard">
+        <div class="src-hd" style="margin-bottom:8px">
+          <div class="s-body">
+            <div class="s-name">Categories</div>
+            <div class="s-desc">Limit which channel groups appear in ClownTV (All = all 37 categories incl. 18+)</div>
+          </div>
+        </div>
+        <div class="ltv-presets">
+          <button class="mini" id="ltvCatAll">All (37)</button>
+          <button class="mini" id="ltvCatSafe">Family (no 18+)</button>
+          <button class="mini" id="ltvCatBd">BD + Sports</button>
+          <button class="mini" id="ltvCatSa">South Asia</button>
+          <button class="mini" id="ltvCatEn">English + Sports</button>
+        </div>
+        <div id="ltvCatHost"></div>
+      </div>
+
+      <div class="card off" id="jtvCard">
+        <div class="src-hd">
+          <div class="s-body">
+            <div class="s-name">JioTV+ (India)</div>
+            <div class="s-desc">2,070+ Indian live channels across 13 categories with search &amp; Phoenix stream cards</div>
+          </div>
+          <div class="sw" id="sw-jtv"></div>
+        </div>
+        <div class="ltv-body" id="jtvBody">
+          <div class="fgroup">
+            <div class="fh"><div class="flab">Catalog Name <em>· shown in Stremio Home / Discover</em></div></div>
+            <input class="ltv-inp" id="jtvName" type="text" maxlength="40" placeholder="JioTV+" autocomplete="off" spellcheck="false">
+          </div>
+          <div id="jtvLayoutHost"></div>
+        </div>
+      </div>
+
+      <div class="card off" id="jtvCatsCard">
+        <div class="src-hd" style="margin-bottom:8px">
+          <div class="s-body">
+            <div class="s-name">JioTV+ Categories</div>
+            <div class="s-desc">Limit which channel groups appear in JioTV+ (All = all 13 categories)</div>
+          </div>
+        </div>
+        <div class="ltv-presets">
+          <button class="mini" id="jtvCatAll">All (13)</button>
+          <button class="mini" id="jtvCatSn">Sports + News</button>
+          <button class="mini" id="jtvCatEnt">Entertainment + Movies</button>
+          <button class="mini" id="jtvCatReg">Regional + Kids</button>
+        </div>
+        <div id="jtvCatHost"></div>
+      </div>
+    </section>
+
+    <!-- ═══ SPORTS ═══ -->
+    <section class="panel" id="tab-spt">
+      <div class="phdr">
+        <div>
+          <div class="ptitle">Live Sports</div>
+          <p class="psub">Unified sport-based catalogs for Football, Cricket, F1 &amp; Motorsport, Basketball, Tennis, Combat Sports, Hockey, Highlights &amp; 24/7 Channels.</p>
+        </div>
+      </div>
+      <div class="info-note">
+        <strong>Unified Sport Catalogs:</strong> Every match automatically merges all working streams across sources — organized cleanly by sport so you never have to hunt across separate feeds.
+      </div>
+
+      <div class="card" id="sptCard">
+        <div class="src-hd">
+          <div class="s-body">
+            <div class="s-name">Live Sports &amp; Highlights</div>
+            <div class="s-desc">Football, Cricket, F1 &amp; Motorsport, Basketball, Tennis, Combat, Hockey, Highlights &amp; 24/7 Channels</div>
+          </div>
+          <div class="sw on" id="sw-spt"></div>
+        </div>
+        <div class="ltv-body" id="sptBody">
+          <div class="fgroup">
+            <div class="fh"><div class="flab">Catalog Prefix <em>· shown in Stremio Home / Discover</em></div></div>
+            <input class="ltv-inp" id="sptName" type="text" maxlength="40" placeholder="Sports" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="fgroup">
+            <div class="fh"><div class="flab">Display Timezone <em>· match kick-off &amp; poster times</em></div><button class="mini" id="sptTzAuto" type="button" style="margin-left:auto;flex-shrink:0">Use Device</button></div>
+            <select class="ltv-inp" id="sptTz"></select>
+          </div>
+          <div id="sptLayoutHost"></div>
+        </div>
+      </div>
+
+      <div class="card" id="sptCatsCard">
+        <div class="src-hd" style="margin-bottom:8px">
+          <div class="s-body">
+            <div class="s-name">Sport Catalogs</div>
+            <div class="s-desc">Choose which sport rows appear in Stremio (All = all 10 unified sport catalogs)</div>
+          </div>
+        </div>
+        <div class="ltv-presets">
+          <button class="mini" id="sptCatAll">All (10)</button>
+          <button class="mini" id="sptCatCore">Core (All + FB + Cricket + F1)</button>
+          <button class="mini" id="sptCatLive">Live Sports Only</button>
+        </div>
+        <div id="sptCatHost"></div>
+      </div>
+    </section>
+
+    <!-- ═══ INSTALL ═══ -->
+    <section class="panel" id="tab-ins">
+      <div class="phdr">
+        <div>
+          <div class="ptitle">Install</div>
+          <p class="psub">Your manifest URL stores every selection. Copy it or install directly into Stremio / Nuvio.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="urlrow"><textarea class="url" id="url" readonly rows="3" spellcheck="false"></textarea></div>
+        <div class="btnrow">
+          <button class="btn pri" id="cp">Copy URL</button>
+          <a class="btn gho" id="inst" href="#">Install in Stremio / Nuvio</a>
+          <button class="btn gho" id="rst">Reset all</button>
+        </div>
+        <div class="summ" id="summ"></div>
+        <div class="steps">
+          <div class="step"><i>1</i><span>App → Add-ons → paste this manifest URL</span></div>
+          <div class="step"><i>2</i><span>Open any title — enabled sources run in parallel</span></div>
+          <div class="step"><i>3</i><span>Pick any stream card to start playback</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function(){
+  'use strict';
+  /* ─────────── catalog ─────────── */
+  var RES=[[2160,'4K'],[1080,'1080p'],[720,'720p'],[480,'480p']];
+  /* Active Vidy servers matching server.js SRV_KEEP / SERVERS_ON (9 servers) */
+  var SRVS=[
+    ['miami','Miami','Primary · always-on'],
+    ['boise','Boise','Primary · up to 4K'],
+    ['atlanta','Atlanta','Primary · subtitles'],
+    ['munich','Munich','1080p (EU)'],
+    ['chicago','Chicago','Original audio'],
+    ['vegas','Vegas','Vidara feed'],
+    ['oakland','Oakland','Auto-HLS feed'],
+    ['portland','Portland','HLS feed'],
+    ['reno','Reno','Auto-HLS feed']
+  ];
+
+  /* ─────────── inline SVG country flag badges ─────────── */
+  var FLAGS={
+    in:'<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#FF9933"/><rect y="13.33" width="30" height="6.67" fill="#138808"/><g fill="none" stroke="#000080"><circle cx="15" cy="10" r="2.7" stroke-width=".7"/><path stroke-width=".4" d="M15 7.3v5.4M12.3 10h5.4M13.1 8.1l3.8 3.8M16.9 8.1l-3.8 3.8"/></g>',
+    bd:'<rect width="30" height="20" fill="#006A4E"/><circle cx="13.2" cy="10" r="5.2" fill="#F42A41"/>',
+    gb:'<rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4.2"/><path d="M0 0l30 20M30 0L0 20" stroke="#C8102E" stroke-width="2"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6.6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="4"/>',
+    us:'<defs><pattern id="usx" width="30" height="3.08" patternUnits="userSpaceOnUse"><rect width="30" height="1.54" fill="#B22234"/></pattern></defs><rect width="30" height="20" fill="#fff"/><rect width="30" height="20" fill="url(#usx)"/><rect width="12" height="10.8" fill="#3C3B6E"/>',
+    es:'<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+    mx:'<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+    fr:'<rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/>',
+    de:'<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.34" width="30" height="6.67" fill="#FFCE00"/>',
+    it:'<rect width="10" height="20" fill="#008C45"/><rect x="10" width="10" height="20" fill="#F4F5F0"/><rect x="20" width="10" height="20" fill="#CD212A"/>',
+    pt:'<rect width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/><circle cx="12" cy="10" r="4" fill="#FFE900" stroke="#046A38" stroke-width=".6"/>',
+    br:'<rect width="30" height="20" fill="#009C3B"/><path d="M15 2.4L27.6 10L15 17.6L2.4 10z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.1" fill="#002776"/>',
+    jp:'<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.2" fill="#BC002D"/>',
+    kr:'<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="4.6" fill="#CD2E3A"/><path d="M10.4 10a4.6 4.6 0 009.2 0z" fill="#0047A0"/><g stroke="#000" stroke-width=".7"><path d="M5 5l4 0M5 5l0 4M25 5l-4 0M25 5l0 4M5 15l4 0M5 15l0-4M25 15l-4 0M25 15l0-4"/></g>',
+    cn:'<rect width="30" height="20" fill="#DE2910"/><g fill="#FFDE00"><path d="M7 3.4l.9 2.1 2.3.2-1.8 1.5.6 2.2-2-1.3-2 1.3.6-2.2-1.8-1.5 2.3-.2z"/><circle cx="12" cy="5" r=".9"/><circle cx="13.4" cy="8" r=".9"/><circle cx="13" cy="11.5" r=".9"/><circle cx="11.4" cy="14" r=".9"/></g>',
+    ru:'<rect width="30" height="6.67" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039A6"/><rect y="13.34" width="30" height="6.67" fill="#D52B1E"/>',
+    tr:'<rect width="30" height="20" fill="#E30A17"/><circle cx="11.6" cy="10" r="5.2" fill="#fff"/><circle cx="13.4" cy="10" r="4.2" fill="#E30A17"/><path d="M17.6 7.4l.7 1.6 1.7.1-1.3 1.1.4 1.7-1.5-1-1.5 1 .4-1.7-1.3-1.1 1.7-.1z" fill="#fff"/>',
+    ph:'<rect width="30" height="20" fill="#CE1126"/><rect width="30" height="10" fill="#0038A8"/><path d="M0 0v20L15 10z" fill="#fff"/><circle cx="9.6" cy="10" r="2.1" fill="#FCD116"/>',
+    th:'<rect width="30" height="20" fill="#ED1C24"/><rect y="3.33" width="30" height="3.34" fill="#fff"/><rect y="13.33" width="30" height="3.34" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#2E1A47"/>',
+    vn:'<rect width="30" height="20" fill="#DA251D"/><path d="M15 4.6l1.5 3.3 3.6.3-2.7 2.4.8 3.5-3.2-2-3.2 2 .8-3.5-2.7-2.4 3.6-.3z" fill="#FFFF00"/>',
+    id:'<rect width="30" height="10" fill="#CE1126"/><rect y="10" width="30" height="10" fill="#fff"/>',
+    pk:'<rect width="30" height="20" fill="#01411C"/><rect x="7.5" width="22.5" height="20" fill="#fff"/><circle cx="19" cy="9" r="5" fill="#01411C"/><path d="M21.6 6l.7 1.7 1.8.1-1.4 1.2.4 1.8-1.5-1-1.5 1 .4-1.8-1.4-1.2 1.8-.1z" fill="#fff"/>',
+    gr:'<defs><pattern id="grx" width="30" height="4.44" patternUnits="userSpaceOnUse"><rect width="30" height="2.22" fill="#0D5EAF"/></pattern></defs><rect width="30" height="20" fill="#fff"/><rect width="30" height="20" fill="url(#grx)"/><rect width="11.1" height="11.1" fill="#0D5EAF"/><rect y="4.44" width="11.1" height="2.22" fill="#fff"/><rect x="4.44" width="2.22" height="11.1" fill="#fff"/>',
+    cz:'<rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#D7141A"/><path d="M0 0v20l14-10z" fill="#11457E"/>',
+    pl:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>',
+    ua:'<rect width="30" height="10" fill="#0057B7"/><rect y="10" width="30" height="10" fill="#FFDD00"/>',
+    hu:'<rect width="30" height="6.67" fill="#CD2A3E"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.34" width="30" height="6.67" fill="#436F4D"/>',
+    nl:'<rect width="30" height="6.67" fill="#AE1C28"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.34" width="30" height="6.67" fill="#21468B"/>',
+    se:'<rect width="30" height="20" fill="#006AA7"/><rect x="8.6" width="4" height="20" fill="#FECC00"/><rect y="8" width="30" height="4" fill="#FECC00"/>',
+    no:'<rect width="30" height="20" fill="#BA0C2F"/><rect x="9" width="5" height="20" fill="#fff"/><rect y="7.5" width="30" height="5" fill="#fff"/><rect x="10" width="3" height="20" fill="#00205B"/><rect y="8.5" width="30" height="3" fill="#00205B"/>',
+    da:'<rect width="30" height="20" fill="#C60C30"/><rect x="9" width="4" height="20" fill="#fff"/><rect y="8" width="30" height="4" fill="#fff"/>',
+    fi:'<rect width="30" height="20" fill="#fff"/><rect x="9" width="5" height="20" fill="#003580"/><rect y="7.5" width="30" height="5" fill="#003580"/>',
+    ro:'<rect width="10" height="20" fill="#002B7F"/><rect x="10" width="10" height="20" fill="#FCD116"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+    ir:'<rect width="30" height="6.67" fill="#239F40"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.34" width="30" height="6.67" fill="#DA0000"/>',
+    my:'<defs><pattern id="myx" width="30" height="3.08" patternUnits="userSpaceOnUse"><rect width="30" height="1.54" fill="#CC0001"/></pattern></defs><rect width="30" height="20" fill="#fff"/><rect width="30" height="20" fill="url(#myx)"/><rect width="13" height="10.8" fill="#010066"/><path d="M8.6 5.2l.6 1.4 1.5.1-1.2 1 .4 1.5-1.3-.9-1.3.9.4-1.5-1.2-1 1.5-.1z" fill="#FFCC00"/>',
+    _multi:'<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e11d48"/><stop offset=".5" stop-color="#913fe2"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><rect width="30" height="20" fill="url(#mg)"/>',
+    _org:'<defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#525263"/><stop offset="1" stop-color="#7c7c94"/></linearGradient></defs><rect width="30" height="20" fill="url(#og)"/>',
+    _ar:'<defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f7a5a"/><stop offset=".5" stop-color="#14876a"/><stop offset="1" stop-color="#0f7a5a"/></linearGradient></defs><rect width="30" height="20" fill="url(#ag)"/><path d="M17.4 7l.7 1.7 1.8.1-1.4 1.2.4 1.8-1.5-1-1.5 1 .4-1.8-1.4-1.2 1.8-.1z" fill="#fff"/>'
+  };
+  function flagURL(cc){
+    var b=FLAGS[cc]; if(!b) return '';
+    return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">'+b+'</svg>');
+  }
+  function langBadge(cc,code){
+    var w=document.createElement('span'); w.className='lbadge';
+    var u=flagURL(cc); if(u) w.style.backgroundImage='url("'+u+'")';
+    var t=document.createElement('span'); t.className='lcode'; t.textContent=code||'';
+    w.appendChild(t); return w;
+  }
+
+  var LANGS=[
+    ['original','Original','_org','ORG'],['multi','Multi','_multi','MUL'],
+    ['hindi','Hindi','in','HIN'],['tamil','Tamil','in','TAM'],['telugu','Telugu','in','TEL'],
+    ['malayalam','Malayalam','in','MAL'],['kannada','Kannada','in','KAN'],['marathi','Marathi','in','MAR'],
+    ['bengali','Bangla (Bengali)','bd','BAN'],
+    ['english','English','gb','ENG'],['french','French','fr','FRE'],['german','German','de','GER'],
+    ['italian','Italian','it','ITA'],['spanish','Spanish','es','SPA'],['portuguese','Portuguese (BR)','br','POR'],
+    ['russian','Russian','ru','RUS'],['polish','Polish','pl','POL'],['ukrainian','Ukrainian','ua','UKR'],
+    ['czech','Czech','cz','CZE'],['greek','Greek','gr','GRE'],['hungarian','Hungarian','hu','HUN'],
+    ['dutch','Dutch','nl','NLD'],['swedish','Swedish','se','SWE'],['norwegian','Norwegian','no','NOR'],
+    ['danish','Danish','da','DAN'],['finnish','Finnish','fi','FIN'],['romanian','Romanian','ro','ROM'],
+    ['japanese','Japanese','jp','JPN'],['korean','Korean','kr','KOR'],['chinese','Chinese','cn','CHI'],
+    ['tagalog','Tagalog','ph','TAG'],['thai','Thai','th','THA'],['vietnamese','Vietnamese','vn','VIE'],
+    ['indonesian','Indonesian','id','IND'],['malay','Malay','my','MAY'],['urdu','Urdu','pk','URD'],
+    ['persian','Persian (Farsi)','ir','FAS'],['turkish','Turkish','tr','TUR'],
+    ['arabic','Arabic','_ar','ARA']
+  ];
+  var CAPS=[[0,'All'],[480,'≤480p'],[720,'≤720p'],[1080,'≤1080p']];
+  var SUBS=[[1,'On'],[0,'No subs']];
+
+  /* ─────────── state (server-contract keys) ─────────── */
+  var LTV_CATS=[
+    ['Bangladesh','Bangladesh'],['India','India'],['Pakistan','Pakistan'],['Sri Lanka','Sri Lanka'],
+    ['Sports & PPV','Sports & PPV'],['24/7','24/7'],
+    ['Movies & Drama','Movies & Drama'],['News','News'],['Kids','Kids'],['Music','Music'],
+    ['United States','United States'],['United Kingdom','United Kingdom'],
+    ['Canada','Canada'],['Australia & NZ','Australia & NZ'],['Latin America','Latin America'],
+    ['Arabic','Arabic'],['Turkey','Turkey'],['Iran & Afghanistan','Iran & Afghanistan'],
+    ['Israel','Israel'],['Africa','Africa'],
+    ['France','France'],['Germany','Germany'],['Spain','Spain'],['Italy','Italy'],['Portugal','Portugal'],
+    ['Netherlands & Belgium','Netherlands & Belgium'],['Nordic','Nordic'],['Albania','Albania'],
+    ['Ex-Yugoslavia','Ex-Yugoslavia'],['Greece','Greece'],['Poland','Poland'],['Romania','Romania'],
+    ['Russia & Ukraine','Russia & Ukraine'],['Europe','Europe'],['Asia & Middle East','Asia & Middle East'],
+    ['Other','Other'],['Adult (18+)','Adult (18+)']
+  ];
+  var JTV_CATS=[
+    ['News','News'],['Sports','Sports'],['Entertainment','Entertainment'],
+    ['Movies','Movies'],['Music','Music'],['Kids','Kids'],
+    ['Devotional','Devotional'],['Infotainment','Infotainment'],['Comedy','Comedy'],
+    ['Lifestyle','Lifestyle'],['Business','Business'],['Educational','Educational'],
+    ['Regional','Regional']
+  ];
+  var SPT_CATS=[
+    ['sports-all','All Sports'],['sports-football','Football'],
+    ['sports-cricket','Cricket'],['sports-f1','F1 & Motorsport'],
+    ['sports-basketball','Basketball'],['sports-tennis','Tennis'],
+    ['sports-combat','Combat Sports'],['sports-hockey','Hockey'],
+    ['sports-highlights','Highlights'],['sports-channels','24/7 Channels']
+  ];
+  var LTV_LAYOUT=[[0,'Single catalog'],[1,'Separate Home rows per category']];
+  var SPT_LAYOUT=[[0,'Unified sport rows (Football, Cricket, F1, ...)'],[2,'Single combined catalog (Sports · All)']];
+  var SPT_TZS=[
+    ['Asia/Dhaka','Bangladesh — Dhaka (BDT, UTC+6)'],
+    ['Asia/Kolkata','India — Kolkata (IST, UTC+5:30)'],
+    ['Asia/Karachi','Pakistan — Karachi (PKT, UTC+5)'],
+    ['Asia/Dubai','UAE — Dubai (GST, UTC+4)'],
+    ['Asia/Riyadh','Saudi Arabia — Riyadh (AST, UTC+3)'],
+    ['Asia/Singapore','Singapore / Malaysia (SGT, UTC+8)'],
+    ['Asia/Tokyo','Japan — Tokyo (JST, UTC+9)'],
+    ['Australia/Sydney','Australia — Sydney (AEST/AEDT)'],
+    ['Europe/London','UK — London (GMT/BST)'],
+    ['Europe/Paris','Central Europe — Paris / Berlin (CET/CEST)'],
+    ['America/New_York','US Eastern — New York (EST/EDT)'],
+    ['America/Chicago','US Central — Chicago (CST/CDT)'],
+    ['America/Denver','US Mountain — Denver (MST/MDT)'],
+    ['America/Los_Angeles','US Pacific — Los Angeles (PST/PDT)'],
+    ['UTC','UTC (Coordinated Universal Time)']
+  ];
+  function normSptTz(tz){
+    var raw=String(tz||'').trim().slice(0,64);
+    if(!raw||/[\s<>]/.test(raw))return '';
+    if(raw==='Asia/Dacca')raw='Asia/Dhaka';
+    else if(raw==='Asia/Calcutta')raw='Asia/Kolkata';
+    try{new Intl.DateTimeFormat('en-US',{timeZone:raw}).format(new Date(0));return raw;}catch(e){return '';}
+  }
+  var LTV_CLEAN=[[0,'Keep region prefixes'],[1,'Clean names (hide prefixes)']];
+  var JTV_CLEAN=[[0,'Keep channel tags'],[1,'Clean names (hide tags)']];
+  function sortBySerial(list,SET){
+    var s=new Set(list||[]);
+    return SET.map(function(x){return x[0];}).filter(function(k){return s.has(k);});
+  }
+
+  var st={v:1,q:[],sub:1,srv:SRVS.map(function(x){return x[0];}),nx:1,nxq:[],nxl:[],rt:1,rtl:[],rtq:[],tw:1,twq:[],twl:[],mm:1,mmr:0,mmq:[],mml:[],m4u:1,m4ur:0,m4uq:[],m4ul:[],sky:1,skyr:0,hm:1,hmr:0,skyq:[],hmq:[],skyl:[],hml:[],hd:1,hdr:0,hdq:[],hdl:[],vsp:1,vspq:[],vspl:[],ott:1,ottq:[],ottl:[],az:1,azq:[],azl:[],mlb:1,mlbr:0,mls:1,mlsr:0,dt:1,dtq:[],dtl:[],ltv:1,ltvc:[],ltvn:'',ltvcl:0,ltvs:0,jtv:0,jtvc:[],jtvn:'',jtvcl:0,jtvs:0,spt:1,sptc:[],sptn:'',spts:0,sptz:'',rtsrv:[]};
+  st.cj=1;st.cjq=[];st.cjsrv=[];
+  var CJSRV=[['light','Light','Adaptive HLS · direct CDN'],['nebula','Nebula','Adaptive HLS · direct CDN'],['sirius','Sirius','Adaptive HLS · direct CDN'],['polaris','Polaris','HLS · direct CDN']];
+
+  /* Remote nexa addon sources: [key, name, searchTags, category, hasTune, legacyKey?]
+   * Each entry gets its own card, switch, and Tune filters (Resolutions + Audio languages),
+   * and maps directly to a dedicated filter function on the server (NEXA_REMOTE_SOURCES).
+   * To add another source X from the separate nexa addon later, append its row here and in server.js. */
+  var NEXA_SRCS=[
+    ['p4u','Play4u','play4u hls movies series multi audio','ms',1,'nex'],
+    ['nm','NetMirror','netmirror soryn mp4 movies series dub multi audio','ms',1],
+    ['vn','VidNest','vidnest hls mp4 movies series multi audio','ms',1],
+    ['ap','Ani.Pm','anipm ani.pm anime hls settlar beta megaplay multi audio','an',1],
+    ['ra','Re:ANIME','reanime anime hls mkv flixcloud dual audio','an',1],
+    ['ak','Anikoto','anikoto anime hls megaplay vidplay dual audio','an',1]
+  ];
+  NEXA_SRCS.forEach(function(rs){ st[rs[0]]=1; st[rs[0]+'q']=[]; st[rs[0]+'l']=[]; });
+  var TEXA_SRCS=[
+    ['bb','BingeBang','bingebang hls mp4 4k multi audio subtitles sirius wezen','ms',1],
+    ['kh','4kHdHub','4khdhub ddl mkv 4k hdr workers pixeldrain fsl','ddl',1],
+    ['as','AnimeSalt','animesalt anime cartoons hls multi audio subtitles ravok megaplay','an',1],
+    ['mr','Miruro','miruro anime ssub sub dub hls keeply sun bee hop knob','an',1]
+  ];
+  TEXA_SRCS.forEach(function(rs){ st[rs[0]]=1; st[rs[0]+'q']=[]; st[rs[0]+'l']=[]; });
+  var LEXA_SRCS=[
+    ['cn','Cno','cno hls 4k 2160p subtitles lumenbox','ms',1],
+    ['vg','VegaMovies','vegamovies hicine ddl mkv 4k multi audio fsl pixeldrain','ddl',1],
+    ['fl','Fli','fli flicx hls 4k 2160p movies series','ms',1]
+  ];
+  LEXA_SRCS.forEach(function(rs){ st[rs[0]]=1; st[rs[0]+'q']=[]; st[rs[0]+'l']=[]; });
+
+  /* source definitions: [key, name, searchTags, hasTune] */
+  var SRC=[
+    ['v','Vidy','vidy hls servers primary movies series',1],
+    ['nx','MovieBox','moviebox mp4 hls multi audio subtitles',1],
+    ['rt','RareToons','raretoons anime cartoons hindi dubs toons',1],
+    ['tw','ToonWorld','toonworld anime cartoons multi audio',1],
+    ['mm','Multimovies','multimovies hls bengali english hindi',1],
+    ['m4u','Movies4u','movies4u mkv ddl 4k hdr',1],
+    ['sky','Sky Movies','skymovieshd ddl mkv gdflix hubcloud',1],
+    ['hm','HindMovie','hindmovie ddl mkv hindi dual audio',1],
+    ['hd','HDHub4u','hdhub4u ddl mkv hindi hubcloud',1],
+    ['vsp','Vidsrc','vidsrc hls english movies series',1],
+    ['ott','AsianTV','asiantv korean chinese japanese thai dramas hls',1],
+    ['az','AniZone','anizone anime hls subtitles',1],
+    ['mlb','MovieLinkBD','movielinkbd ddl mkv fsl hubcloud bengali',1],
+    ['mls','MLSBD','mlsbd ddl mkv gdflix watch bengali',1],
+    ['dt','Deadtoons','deadtoons anime cartoons hls hindi',1]
+  ].concat(NEXA_SRCS.map(function(rs){ return [rs[0], rs[1], rs[2], rs[4]]; }))
+   .concat(TEXA_SRCS.map(function(rs){ return [rs[0], rs[1], rs[2], rs[4]]; }))
+   .concat(LEXA_SRCS.map(function(rs){ return [rs[0], rs[1], rs[2], rs[4]]; }))
+   .concat([
+    ['cj','CineJoy','cinejoy hls movies series light nebula sirius polaris',1]
+  ]);
+  var SRC_CAT={v:'ms',nx:'ms',rt:'an',tw:'an',mm:'ms',m4u:'ddl',sky:'ddl',hm:'ddl',hd:'ddl',vsp:'ms',ott:'ms',az:'an',mlb:'ddl',mls:'ddl',dt:'an',cj:'ms'};
+  NEXA_SRCS.forEach(function(rs){ SRC_CAT[rs[0]]=rs[3]||'ms'; });
+  TEXA_SRCS.forEach(function(rs){ SRC_CAT[rs[0]]=rs[3]||'ms'; });
+  LEXA_SRCS.forEach(function(rs){ SRC_CAT[rs[0]]=rs[3]||'ms'; });
+
+  /* ─────────── utils ─────────── */
+  function $(id){return document.getElementById(id);}
+  function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;}
+  function b64u(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+  function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)));}
+  function base(){var o=(location&&location.origin)||'';return /^https?:\/\//.test(o)?o:'https://293c2a7d7dd6-phoenix.baby-beamup.club';}
+  var toastT=null;
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},1400);}
+
+  /* ─────────── hydrate from /cfg/<blob>/ ─────────── */
+  var hasSavedSptz=false;
+  (function hydrate(){
+    var m=(location.pathname||'').match(/\/cfg\/([A-Za-z0-9_-]+)\//);
+    if(!m)return;
+    try{
+      var o=JSON.parse(b64d(m[1])),k;
+      function numL(a,ok){return Array.isArray(a)?a.filter(function(x){return ok.indexOf(x)>=0;}):[];}
+      function strL(a,ok){return Array.isArray(a)?a.filter(function(x){return ok.indexOf(String(x))>=0;}).map(String):[];}
+      if(o.v===0)st.v=0;
+      if(o.q)st.q=numL(o.q,[2160,1080,720,480,360]);
+      if(o.sub===0)st.sub=0;
+      if(Array.isArray(o.srv)){var s2=strL(o.srv,SRVS.map(function(x){return x[0];}));if(s2.length)st.srv=s2;}
+      var LK=LANGS.map(function(x){return x[0];});
+      var LK2=LK.concat(['telugu','malayalam','bengali']).filter(function(v,i,a){return a.indexOf(v)===i;});
+      if(o.nx===0)st.nx=0;
+      if(o.nxq)st.nxq=numL(o.nxq,[2160,1080,720,480,360]);
+      if(o.nxl)st.nxl=strL(o.nxl,LK);
+      if(o.rt===0)st.rt=0;
+      if(o.rtl)st.rtl=strL(o.rtl,LK2);
+      if(o.rtq)st.rtq=numL(o.rtq,[2160,1080,720,480]);
+      if(Array.isArray(o.rtsrv)){var rs2=strL(o.rtsrv,['mq','pd']).slice(0,2);if(rs2.length)st.rtsrv=rs2;}
+      if(o.tw===0)st.tw=0;
+      if(o.twq)st.twq=numL(o.twq,[2160,1080,720,480,360]);
+      if(o.twl)st.twl=strL(o.twl,LK);
+      if(o.mm===0)st.mm=0;
+      if(o.mmr)st.mmr=({2160:2160,1080:1080,720:720,480:480})[o.mmr]||0;
+      if(o.mmq)st.mmq=numL(o.mmq,[2160,1080,720,480]);
+      if(o.mml)st.mml=strL(o.mml,LK);
+      if(o.m4u===0)st.m4u=0;
+      if(o.m4ur)st.m4ur=({2160:2160,1080:1080,720:720,480:480})[o.m4ur]||0;
+      if(o.m4uq)st.m4uq=numL(o.m4uq,[2160,1080,720,480]);
+      if(o.m4ul)st.m4ul=strL(o.m4ul,LK);
+      if(o.sky===0)st.sky=0;
+      if(o.skyr)st.skyr=({2160:2160,1080:1080,720:720,480:480})[o.skyr]||0;
+      if(o.skyq)st.skyq=numL(o.skyq,[2160,1080,720,480]);
+      if(o.skyl)st.skyl=strL(o.skyl,LK);
+      if(o.hm===0)st.hm=0;
+      if(o.hmr)st.hmr=({2160:2160,1080:1080,720:720,480:480})[o.hmr]||0;
+      if(o.hmq)st.hmq=numL(o.hmq,[2160,1080,720,480]);
+      if(o.hml)st.hml=strL(o.hml,LK);
+      if(o.hd===0)st.hd=0;
+      if(o.hdr)st.hdr=({2160:2160,1080:1080,720:720,480:480})[o.hdr]||0;
+      if(o.hdq)st.hdq=numL(o.hdq,[2160,1080,720,480]);
+      if(o.hdl)st.hdl=strL(o.hdl,LK);
+      if(o.vsp===0)st.vsp=0;
+      if(o.vspq)st.vspq=numL(o.vspq,[2160,1080,720,480,360]);
+      if(o.vspl)st.vspl=strL(o.vspl,LK);
+      if(o.ott===0)st.ott=0;
+      if(o.ottq)st.ottq=numL(o.ottq,[2160,1080,720,480,360]);
+      if(o.ottl)st.ottl=strL(o.ottl,LK);
+      if(o.mlb===1)st.mlb=1; else if(o.mlb===0)st.mlb=0;
+      if([0,480,720,1080,2160].indexOf(o.mlbr)>=0)st.mlbr=o.mlbr;
+      if(o.mls===1)st.mls=1; else if(o.mls===0)st.mls=0;
+      if(o.dt===0)st.dt=0;
+      if(o.dtq)st.dtq=numL(o.dtq,[2160,1080,720,480]);
+      if(o.dtl)st.dtl=strL(o.dtl,LK);
+      NEXA_SRCS.forEach(function(rs){
+        var rk=rs[0], leg=rs[5];
+        if(o[rk]===0)st[rk]=0;
+        else if(o[rk]===1)st[rk]=1;
+        else if((leg&&o[leg]===0)||o.nex===0)st[rk]=0;
+        var rq=o[rk+'q']||(leg?o[leg+'q']:null);
+        if(rq)st[rk+'q']=numL(rq,[2160,1080,720,480,360]);
+        var rl=o[rk+'l']||(leg?o[leg+'l']:null);
+        if(rl)st[rk+'l']=strL(rl,LK);
+      });
+      TEXA_SRCS.forEach(function(rs){
+        var rk=rs[0];
+        if(o[rk]===0)st[rk]=0;
+        else if(o[rk]===1)st[rk]=1;
+        else if(o.tx===0)st[rk]=0;
+        var rq=o[rk+'q'];
+        if(rq)st[rk+'q']=numL(rq,[2160,1080,720,480,360]);
+        var rl=o[rk+'l'];
+        if(rl)st[rk+'l']=strL(rl,LK);
+      });
+      LEXA_SRCS.forEach(function(rs){
+        var rk=rs[0];
+        if(o[rk]===0)st[rk]=0;
+        else if(o[rk]===1)st[rk]=1;
+        else if(o.lx===0)st[rk]=0;
+        var rq=o[rk+'q'];
+        if(rq)st[rk+'q']=numL(rq,[2160,1080,720,480,360]);
+        var rl=o[rk+'l'];
+        if(rl)st[rk+'l']=strL(rl,LK);
+      });
+      if(o.cj===0)st.cj=0;
+      if(o.ltv===0)st.ltv=0; else if(o.ltv===1)st.ltv=1;
+      if(o.ltvc)st.ltvc=sortBySerial(strL(o.ltvc,LTV_CATS.map(function(x){return x[0];})),LTV_CATS);
+      if(typeof o.ltvn==='string')st.ltvn=o.ltvn.replace(/[\r\n<>]+/g,' ').trim().slice(0,40);
+      if(o.ltvcl===1||o.ltvcl==='1')st.ltvcl=1;
+      if(o.ltvs===1||o.ltvs==='1')st.ltvs=1;
+      if(o.jtv===1||o.jtv==='1')st.jtv=1;
+      if(o.jtvc)st.jtvc=sortBySerial(strL(o.jtvc,JTV_CATS.map(function(x){return x[0];})),JTV_CATS);
+      if(typeof o.jtvn==='string')st.jtvn=o.jtvn.replace(/[\r\n<>]+/g,' ').trim().slice(0,40);
+      if(o.jtvcl===1||o.jtvcl==='1')st.jtvcl=1;
+      if(o.jtvs===1||o.jtvs==='1')st.jtvs=1;
+      if(o.spt===0||o.spt==='0')st.spt=0; else if(o.spt===1||o.spt==='1')st.spt=1;
+      if(o.sptc)st.sptc=sortBySerial(strL(o.sptc,SPT_CATS.map(function(x){return x[0];})),SPT_CATS);
+      if(typeof o.sptn==='string')st.sptn=o.sptn.replace(/[\r\n<>]+/g,' ').trim().slice(0,40);
+      if(o.spts===2||o.spts==='2')st.spts=2; else if(o.spts===1||o.spts==='1')st.spts=0;
+      if(typeof o.sptz==='string'){var stz=normSptTz(o.sptz);if(stz){st.sptz=stz==='Asia/Dhaka'?'':stz;hasSavedSptz=true;}}
+      if(o.cjq)st.cjq=numL(o.cjq,[2160,1080,720,480]);
+      if(Array.isArray(o.cjsrv))st.cjsrv=strL(o.cjsrv.map(function(x){return String(x).toLowerCase();}),CJSRV.map(function(x){return x[0];})).filter(function(x,i,a){return a.indexOf(x)===i;});
+      if([0,480,720,1080,2160].indexOf(o.mlsr)>=0)st.mlsr=o.mlsr;
+      if(o.az===0)st.az=0;
+      if(o.azq)st.azq=numL(o.azq,[2160,1080,720,480,360]);
+      if(o.azl)st.azl=strL(o.azl,LK);
+      for(k in st)if(Array.isArray(st[k]))st[k]=st[k].slice();
+    }catch(e){}
+  })();
+
+  /* ─────────── rebuild → manifest URL (server-contract exact) ─────────── */
+  function rebuild(){
+    var c={};
+    if(st.v===0)c.v=0;
+    else{
+      if(st.q.length)c.q=st.q.slice().sort(function(a,b){return a-b;});
+      if(st.sub===0)c.sub=0;
+      if(st.srv.length&&st.srv.length!==SRVS.length)c.srv=st.srv.slice();
+    }
+    if(st.nx===0)c.nx=0;
+    else{
+      if(st.nxq.length)c.nxq=st.nxq.slice().sort(function(a,b){return a-b;});
+      if(st.nxl.length)c.nxl=st.nxl.slice();
+    }
+    if(st.rt===0)c.rt=0;
+    else{
+      if(st.rtl.length)c.rtl=st.rtl.slice();
+      if(st.rtq.length)c.rtq=st.rtq.slice().sort(function(a,b){return b-a;});
+      if(st.rtsrv.length)c.rtsrv=st.rtsrv.slice(0,2);
+    }
+    if(st.tw===0)c.tw=0;
+    else{
+      if(st.twq.length)c.twq=st.twq.slice();
+      if(st.twl.length)c.twl=st.twl.slice();
+    }
+    if(st.mm===0)c.mm=0;
+    else{
+      if(st.mmq.length)c.mmq=st.mmq.slice().sort(function(a,b){return b-a;});
+      else if(st.mmr)c.mmr=st.mmr;
+      if(st.mml.length)c.mml=st.mml.slice();
+    }
+    if(st.m4u===0)c.m4u=0;
+    else{
+      if(st.m4uq.length)c.m4uq=st.m4uq.slice().sort(function(a,b){return b-a;});
+      else if(st.m4ur)c.m4ur=st.m4ur;
+      if(st.m4ul.length)c.m4ul=st.m4ul.slice();
+    }
+    if(st.sky===0)c.sky=0;
+    else{
+      if(st.skyq.length)c.skyq=st.skyq.slice().sort(function(a,b){return b-a;});
+      else if(st.skyr)c.skyr=st.skyr;
+      if(st.skyl.length)c.skyl=st.skyl.slice();
+    }
+    if(st.hd===0)c.hd=0;
+    else{
+      if(st.hdq.length)c.hdq=st.hdq.slice().sort(function(a,b){return b-a;});
+      else if(st.hdr)c.hdr=st.hdr;
+      if(st.hdl.length)c.hdl=st.hdl.slice();
+    }
+    if(st.hm===0)c.hm=0;
+    else{
+      if(st.hmq.length)c.hmq=st.hmq.slice().sort(function(a,b){return b-a;});
+      else if(st.hmr)c.hmr=st.hmr;
+      if(st.hml.length)c.hml=st.hml.slice();
+    }
+    if(st.vsp===0)c.vsp=0;
+    else{
+      if(st.vspq.length)c.vspq=st.vspq.slice();
+      if(st.vspl.length)c.vspl=st.vspl.slice();
+    }
+    if(st.ott===0)c.ott=0;
+    else{
+      if(st.ottq.length)c.ottq=st.ottq.slice();
+      if(st.ottl.length)c.ottl=st.ottl.slice();
+    }
+    if(st.az===0)c.az=0;
+    else{
+      if(st.azq.length)c.azq=st.azq.slice();
+      if(st.azl.length)c.azl=st.azl.slice();
+    }
+    if(st.mlb===0)c.mlb=0;
+    else if(st.mlbr)c.mlbr=st.mlbr;
+    if(st.mls===0)c.mls=0;
+    else if(st.mlsr)c.mlsr=st.mlsr;
+    if(st.dt===0)c.dt=0;
+    else{
+      if(st.dtq.length)c.dtq=st.dtq.slice().sort(function(a,b){return b-a;});
+      if(st.dtl.length)c.dtl=st.dtl.slice();
+    }
+    NEXA_SRCS.forEach(function(rs){
+      var rk=rs[0];
+      if(st[rk]===0)c[rk]=0;
+      else{
+        if(st[rk+'q'].length)c[rk+'q']=st[rk+'q'].slice().sort(function(a,b){return b-a;});
+        if(st[rk+'l'].length)c[rk+'l']=st[rk+'l'].slice();
+      }
+    });
+    TEXA_SRCS.forEach(function(rs){
+      var rk=rs[0];
+      if(st[rk]===0)c[rk]=0;
+      else{
+        if(st[rk+'q'].length)c[rk+'q']=st[rk+'q'].slice().sort(function(a,b){return b-a;});
+        if(st[rk+'l'].length)c[rk+'l']=st[rk+'l'].slice();
+      }
+    });
+    LEXA_SRCS.forEach(function(rs){
+      var rk=rs[0];
+      if(st[rk]===0)c[rk]=0;
+      else{
+        if(st[rk+'q'].length)c[rk+'q']=st[rk+'q'].slice().sort(function(a,b){return b-a;});
+        if(st[rk+'l'].length)c[rk+'l']=st[rk+'l'].slice();
+      }
+    });
+    if(st.cj===0)c.cj=0;
+    else{if(st.cjq.length)c.cjq=st.cjq.slice().sort(function(a,b){return b-a;});if(st.cjsrv.length)c.cjsrv=st.cjsrv.slice();}
+    if(st.ltv===0)c.ltv=0;
+    else{
+      if(st.ltvc.length&&st.ltvc.length<LTV_CATS.length)c.ltvc=sortBySerial(st.ltvc,LTV_CATS);
+      if(st.ltvn&&st.ltvn!=='ClownTV'&&st.ltvn!=='Live TV')c.ltvn=st.ltvn;
+      if(st.ltvcl===1)c.ltvcl=1;
+      if(st.ltvs===1)c.ltvs=1;
+    }
+    if(st.jtv===1){
+      c.jtv=1;
+      if(st.jtvc.length&&st.jtvc.length<JTV_CATS.length)c.jtvc=sortBySerial(st.jtvc,JTV_CATS);
+      if(st.jtvn&&st.jtvn!=='JioTV+')c.jtvn=st.jtvn;
+      if(st.jtvcl===1)c.jtvcl=1;
+      if(st.jtvs===1)c.jtvs=1;
+    }
+    if(st.spt===0)c.spt=0;
+    else{
+      if(st.sptc.length&&st.sptc.length<SPT_CATS.length)c.sptc=sortBySerial(st.sptc,SPT_CATS);
+      if(st.sptn&&st.sptn!=='Sports'&&st.sptn!=='Sports Live & Highlights')c.sptn=st.sptn;
+      if(st.spts===2)c.spts=2;
+      if(st.sptz&&st.sptz!=='Asia/Dhaka')c.sptz=st.sptz;
+    }
+    var hasCfg=Object.keys(c).length>0;
+    var u=base()+(hasCfg?'/cfg/'+b64u(c):'')+'/manifest.json';
+    var stremioHref='stremio://'+u.replace(/^https?:\/\//,'');
+    $('url').value=u;
+    $('inst').href=stremioHref;
+    var hi=$('heroInst');if(hi)hi.href=stremioHref;
+    var si=$('sideInst');if(si)si.href=stremioHref;
+    counts(hasCfg,Object.keys(c).length);summary();
+  }
+
+  function copyManifestUrl(){
+    var u=$('url').value;
+    function done(){toast('Manifest URL copied');}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done,function(){legacy();});
+    else legacy();
+    function legacy(){$('url').select();try{document.execCommand('copy');done();}catch(e){toast('Select & copy manually');}}
+  }
+
+  /* ─────────── tabs ─────────── */
+  var tabs=['src','srv','tune','ltv','spt','ins'];
+  function go(t){
+    tabs.forEach(function(x){
+      var p=$('tab-'+x);if(p)p.classList.toggle('on',x===t);
+    });
+    [].forEach.call(document.querySelectorAll('.nv'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);});
+    if(window.scrollTo)window.scrollTo({top:0,behavior:'auto'});
+  }
+  [].forEach.call(document.querySelectorAll('.nv'),function(b){b.onclick=function(){go(b.getAttribute('data-t'));};});
+  if($('heroGoIns'))$('heroGoIns').onclick=function(){go('ins');};
+  if($('heroCopy'))$('heroCopy').onclick=copyManifestUrl;
+  if($('sideCopy'))$('sideCopy').onclick=copyManifestUrl;
+  function jump(tuneId){
+    go('tune');
+    setTimeout(function(){
+      var e=$(tuneId);if(!e)return;
+      e.classList.remove('tune-hidden');
+      e.classList.add('open');
+      var fb=e.querySelector('.fbtn');if(fb)fb.textContent=fb.textContent.replace('\u25be','\u25b4');
+      if(e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'center'});
+    },80);
+  }
+
+  /* ─────────── switches + source cards + filter bar ─────────── */
+  function bindSwitch(key,swEl,cardEl,guard){
+    if(!swEl)return;
+    swEl.classList.toggle('on',!!st[key]);
+    if(cardEl)cardEl.classList.toggle('off',!st[key]);
+    swEl.onclick=function(){
+      if(guard&&guard())return;
+      st[key]=st[key]?0:1;
+      swEl.classList.toggle('on',!!st[key]);
+      if(cardEl)cardEl.classList.toggle('off',!st[key]);
+      var tc=$('tune-'+key);
+      if(tc){
+        tc.classList.toggle('off',!st[key]);
+        if(!st[key]){tc.classList.remove('open');var fb=tc.querySelector('.fbtn');if(fb)fb.textContent=fb.textContent.replace('\u25b4','\u25be');}
+      }
+      rebuild();
+      if(st[key]===0&&!srcOnAny())toast('All sources off — turn on at least one to get streams');
+    };
+  }
+  function srcOnAny(exceptKey){
+    return SRC.some(function(s){return s[0]!==exceptKey&&st[s[0]]===1;});
+  }
+  function guardV(){return false;}
+
+  var CAT_TAG={ms:'Movies & Series',an:'Anime & Toons',ddl:'DDL / MKV'};
+  function srcCard(s){
+    var key=s[0],cat=SRC_CAT[key]||'ms',card=el('div','card');card.id='card-'+key;
+    card.dataset.cat=cat;
+    card.dataset.hay=(s[1]+' '+s[2]+' '+key).toLowerCase();
+    var hd=el('div','src-hd');
+    var body=el('div','s-body');
+    var nm=el('div','s-name');
+    nm.appendChild(el('span',null,s[1]));
+    nm.appendChild(el('span','stag '+cat,CAT_TAG[cat]||cat));
+    body.appendChild(nm);
+    hd.appendChild(body);
+    if(s[3])hd.appendChild((function(){var b=el('button','stune','Tune');b.onclick=function(){
+      if(st[key]!==1){toast('Turn '+s[1]+' on first');return;}
+      jump('tune-'+key);
+    };return b;})());
+    var sw=el('div','sw');sw.id='sw-'+key;hd.appendChild(sw);
+    card.appendChild(hd);
+    return {card:card,sw:sw};
+  }
+
+  var resetSrcFilter=function(){};
+  (function buildSources(){
+    var g=$('srcGrid');
+    SRC.forEach(function(s){ g.appendChild(srcCard(s).card); });
+    SRC.forEach(function(s2){ bindSwitch(s2[0], $('sw-'+s2[0]), $('card-'+s2[0]), s2[0]==='v'?guardV:null); });
+
+    var activeCat='all';
+    function applySrcFilter(){
+      var q=(($('srcSearch')&&$('srcSearch').value)||'').trim().toLowerCase();
+      var shown=0;
+      [].forEach.call(g.querySelectorAll('.card'),function(c){
+        var catOk=(activeCat==='all')||(c.dataset.cat===activeCat);
+        var txtOk=!q||(c.dataset.hay||'').indexOf(q)>=0;
+        var ok=catOk&&txtOk;
+        c.classList.toggle('src-hidden',!ok);
+        if(ok)shown++;
+      });
+      if($('srcEmpty'))$('srcEmpty').classList.toggle('on',shown===0);
+    }
+    resetSrcFilter=function(){
+      activeCat='all';
+      if($('srcSearch'))$('srcSearch').value='';
+      [].forEach.call(document.querySelectorAll('#srcCats .catp'),function(b){b.classList.toggle('on',b.getAttribute('data-cat')==='all');});
+      applySrcFilter();
+    };
+    if($('srcSearch'))$('srcSearch').oninput=applySrcFilter;
+    [].forEach.call(document.querySelectorAll('#srcCats .catp'),function(btn){
+      btn.onclick=function(){
+        activeCat=btn.getAttribute('data-cat')||'all';
+        [].forEach.call(document.querySelectorAll('#srcCats .catp'),function(b){b.classList.toggle('on',b===btn);});
+        applySrcFilter();
+      };
+    });
+    if($('srcClrFilter'))$('srcClrFilter').onclick=resetSrcFilter;
+    if($('srcAllOn'))$('srcAllOn').onclick=function(){
+      SRC.forEach(function(s){st[s[0]]=1;});
+      syncAll(false);rebuild();toast('All '+SRC.length+' sources enabled');
+    };
+  })();
+
+  /* ─────────── servers ─────────── */
+  var srvDraws=[];
+  (function buildServers(){
+    var g=$('srvGrid');
+    SRVS.forEach(function(sv){
+      var t=el('div','srv');
+      t.appendChild(el('div','n',sv[1]));
+      t.appendChild(el('div','d',sv[2]));
+      t.onclick=function(){
+        var i=st.srv.indexOf(sv[0]);
+        if(i>=0){
+          st.srv.splice(i,1);
+          if(st.srv.length===0){
+            st.v=0;
+            st.srv=SRVS.map(function(x){return x[0];});
+            syncAll(false);
+            rebuild();
+            toast(srcOnAny()?'Vidy off — re-enable in Sources':'Vidy off — turn on another source to get streams');
+            return;
+          }
+        }else st.srv.push(sv[0]);
+        drawSrv();rebuild();
+      };
+      t.dataset.k=sv[0];
+      g.appendChild(t);
+    });
+    function drawSrv(){[].forEach.call(g.querySelectorAll('.srv'),function(t){t.classList.toggle('on',st.srv.indexOf(t.dataset.k)>=0);});}
+    srvDraws.push(drawSrv);
+    $('srvTgl').onclick=function(){var c=$('srvCard');c.classList.toggle('open');$('srvTgl').textContent=c.classList.contains('open')?'Hide \u25be':'Show \u25be';};
+    var RTSRV=[['mq','MQ','Multi-quality HLS'],['pd','Pixeldrain (WN)','Direct MKV']];
+    var rg=$('rtGrid');
+    RTSRV.forEach(function(sv){
+      var t=el('div','srv');
+      t.appendChild(el('div','n',sv[1]));
+      t.appendChild(el('div','d',sv[2]));
+      t.onclick=function(){
+        var i=st.rtsrv.indexOf(sv[0]);
+        if(i>=0)st.rtsrv.splice(i,1);else st.rtsrv.push(sv[0]);
+        drawRt();rebuild();
+      };
+      t.dataset.k=sv[0];
+      rg.appendChild(t);
+    });
+    function drawRt(){[].forEach.call(rg.querySelectorAll('.srv'),function(t){t.classList.toggle('on',st.rtsrv.indexOf(t.dataset.k)<0);});}
+    srvDraws.push(drawRt);
+    $('rtTgl').onclick=function(){var c=$('rtCard');c.classList.toggle('open');$('rtTgl').textContent=c.classList.contains('open')?'Hide \u25be':'Show \u25be';};
+    $('srvAll').onclick=function(){st.srv=SRVS.map(function(x){return x[0];});st.v=1;syncAll(false);rebuild();};
+    $('srvPri').onclick=function(){st.srv=SRVS.slice(0,3).map(function(x){return x[0];});st.v=1;syncAll(false);rebuild();};
+    $('srvNone').onclick=function(){
+      if(st.v===0){toast('Vidy already off');return;}
+      st.v=0;syncAll(false);rebuild();
+      toast(srcOnAny()?'Vidy off — re-enable in Sources':'Vidy off — turn on another source to get streams');
+    };
+  })();
+  (function buildCineJoyServers(){
+    var grid=$('cjGrid');
+    CJSRV.forEach(function(sv){
+      var tile=el('div','srv');tile.dataset.k=sv[0];tile.appendChild(el('div','n',sv[1]));tile.appendChild(el('div','d',sv[2]));
+      tile.onclick=function(){var i=st.cjsrv.indexOf(sv[0]);if(i>=0)st.cjsrv.splice(i,1);else st.cjsrv.push(sv[0]);draw();rebuild();};grid.appendChild(tile);
+    });
+    function draw(){[].forEach.call(grid.querySelectorAll('.srv'),function(t){t.classList.toggle('on',st.cjsrv.indexOf(t.dataset.k)<0);});}
+    srvDraws.push(draw);
+    $('cjTgl').onclick=function(){var card=$('cjCard');card.classList.toggle('open');$('cjTgl').textContent=card.classList.contains('open')?'Hide \u25be':'Show \u25be';};
+    $('cjAll').onclick=function(){st.cjsrv.length=0;draw();rebuild();};
+    $('cjNone').onclick=function(){st.cjsrv.length=0;CJSRV.forEach(function(s){st.cjsrv.push(s[0]);});draw();rebuild();};
+  })();
+  function drawSrv(){srvDraws.forEach(function(f){f();});}
+
+  /* ─────────── chip factory ─────────── */
+  function chipRow(host,list,SET,onch){
+    var all=el('div','chip all','All');
+    all.onclick=function(){list.length=0;draw();onch();};
+    host.appendChild(all);
+    SET.forEach(function(r){
+      var c=el('div','chip');
+      if(r.length>=4&&r[2]){c.className+=' hasbadge';c.appendChild(langBadge(r[2],r[3]));}
+      c.appendChild(document.createTextNode(r[1]));
+      c.setAttribute('data-label',r[1]);
+      c.title=r[1];
+      c.onclick=function(){
+        var i=list.indexOf(r[0]);
+        if(i>=0)list.splice(i,1);else list.push(r[0]);
+        if(list.length===SET.length)list.length=0;
+        draw();onch();
+      };
+      host.appendChild(c);
+    });
+    function draw(){
+      all.classList.toggle('on',list.length===0);
+      [].forEach.call(host.querySelectorAll('.chip'),function(c,idx){
+        if(idx===0)return;
+        var v=SET[idx-1]&&SET[idx-1][0];
+        c.classList.toggle('on',v!==undefined&&list.indexOf(v)>=0);
+      });
+    }
+    draw();
+    return draw;
+  }
+
+  /* ─────────── tune sections ─────────── */
+  function tuneCard(id,srcKey,title){
+    var card=el('div','card');card.id=id;
+    card.dataset.hay=(title+' '+(srcKey||'')).toLowerCase();
+    if(srcKey&&!st[srcKey])card.classList.add('off');
+    var hd=el('div','src-hd');
+    var b=el('div','s-body');b.appendChild(el('div','s-name',title));hd.appendChild(b);
+    var fb=el('button','mini fbtn','Filters \u25be');fb.style.marginLeft='auto';
+    fb.onclick=function(){
+      if(srcKey&&!st[srcKey]){toast('Turn '+title+' on first');return;}
+      card.classList.toggle('open');
+      fb.textContent=card.classList.contains('open')?fb.textContent.replace('\u25be','\u25b4'):fb.textContent.replace('\u25b4','\u25be');
+    };
+    hd.appendChild(fb);
+    card.appendChild(hd);
+    var z=el('div','fzone'),zi=el('div','finner');z.appendChild(zi);card.appendChild(z);
+    return {card:card,zone:zi};
+  }
+  function chipsInto(z,lab,list,SET,onch,emTxt,seg){
+    var g=el('div','fgroup'),fh=el('div','fh');
+    var fl=el('div','flab');fl.innerHTML=lab+(emTxt?' <em>· '+emTxt+'</em>':'');
+    fh.appendChild(fl);
+    var cnt=el('span','fcnt','All'),clr=el('button','fclr','Clear');
+    fh.appendChild(cnt);fh.appendChild(clr);g.appendChild(fh);
+    var cs=el('div','chips'+(seg?' seg':''));g.appendChild(cs);
+    z.appendChild(g);
+    function upd(){cnt.textContent=list.length?list.length+' selected':'All';g.classList.toggle('filtered',list.length>0);}
+    var draw=chipRow(cs,list,SET,function(){upd();onch();});
+    clr.onclick=function(){list.length=0;draw();upd();onch();};
+    upd();
+    chipDraws.push(function(){draw();upd();});
+    return draw;
+  }
+  var chipDraws=[];
+  function singleInto(z,lab,key,SET,onch){
+    var g=el('div','fgroup'),fh=el('div','fh');
+    fh.appendChild(el('div','flab',lab));
+    var cnt=el('span','fcnt','');
+    fh.appendChild(cnt);g.appendChild(fh);
+    var cs=el('div','chips seg');g.appendChild(cs);
+    z.appendChild(g);
+    function cur(){for(var i=0;i<SET.length;i++)if(SET[i][0]===st[key])return SET[i][1];return '';}
+    function draw(){cs.innerHTML='';cnt.textContent=cur();SET.forEach(function(l,i){
+      var c=el('div','chip'+(st[key]===l[0]?' on':'')+(i===0?' all':''),l[1]);
+      c.setAttribute('data-label',l[1]);
+      c.onclick=function(){st[key]=l[0];draw();onch();};
+      cs.appendChild(c);
+    });}
+    draw();
+    chipDraws.push(draw);
+    return draw;
+  }
+
+  (function buildTune(){
+    var h=$('tuneHost'),o;
+    o=tuneCard('tune-v','v','Vidy — global');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.q,RES,rebuild,'empty = all',1);
+    singleInto(o.zone,'Subtitles','sub',SUBS,rebuild);
+    o=tuneCard('tune-nx','nx','MovieBox');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.nxq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.nxl,LANGS,rebuild);
+    o=tuneCard('tune-rt','rt','RareToons');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.rtq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Languages',st.rtl,LANGS,rebuild);
+    o=tuneCard('tune-tw','tw','ToonWorld');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.twq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.twl,LANGS,rebuild);
+    o=tuneCard('tune-mm','mm','Multimovies');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.mmq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.mml,LANGS,rebuild);
+    o=tuneCard('tune-m4u','m4u','Movies4u');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.m4uq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.m4ul,LANGS,rebuild);
+    o=tuneCard('tune-sky','sky','Sky Movies');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.skyq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.skyl,LANGS,rebuild);
+    o=tuneCard('tune-hm','hm','HindMovie');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.hmq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.hml,LANGS,rebuild);
+    o=tuneCard('tune-hd','hd','HDHub4u');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.hdq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.hdl,LANGS,rebuild);
+    o=tuneCard('tune-vsp','vsp','Vidsrc');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.vspq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.vspl,LANGS,rebuild);
+    o=tuneCard('tune-ott','ott','AsianTV');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.ottq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.ottl,LANGS,rebuild);
+    o=tuneCard('tune-az','az','AniZone');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.azq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.azl,LANGS,rebuild);
+    o=tuneCard('tune-mlb','mlb','MovieLinkBD');h.appendChild(o.card);
+    singleInto(o.zone,'Resolution cap','mlbr',CAPS,rebuild);
+    o=tuneCard('tune-mls','mls','MLSBD');h.appendChild(o.card);
+    singleInto(o.zone,'Resolution cap','mlsr',CAPS,rebuild);
+    o=tuneCard('tune-dt','dt','Deadtoons');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.dtq,RES,rebuild,'',1);
+    chipsInto(o.zone,'Audio languages',st.dtl,LANGS,rebuild);
+    NEXA_SRCS.forEach(function(rs){
+      if(!rs[4])return;
+      o=tuneCard('tune-'+rs[0],rs[0],rs[1]);h.appendChild(o.card);
+      chipsInto(o.zone,'Resolutions',st[rs[0]+'q'],RES,rebuild,'',1);
+      chipsInto(o.zone,'Audio languages',st[rs[0]+'l'],LANGS,rebuild);
+    });
+    TEXA_SRCS.forEach(function(rs){
+      if(!rs[4])return;
+      o=tuneCard('tune-'+rs[0],rs[0],rs[1]);h.appendChild(o.card);
+      chipsInto(o.zone,'Resolutions',st[rs[0]+'q'],RES,rebuild,'',1);
+      chipsInto(o.zone,'Audio languages',st[rs[0]+'l'],LANGS,rebuild);
+    });
+    LEXA_SRCS.forEach(function(rs){
+      if(!rs[4])return;
+      o=tuneCard('tune-'+rs[0],rs[0],rs[1]);h.appendChild(o.card);
+      chipsInto(o.zone,'Resolutions',st[rs[0]+'q'],RES,rebuild,'',1);
+      chipsInto(o.zone,'Audio languages',st[rs[0]+'l'],LANGS,rebuild);
+    });
+    o=tuneCard('tune-cj','cj','CineJoy');h.appendChild(o.card);
+    chipsInto(o.zone,'Resolutions',st.cjq,RES,rebuild,'servers in Servers tab',1);
+
+    if($('tuneExpand'))$('tuneExpand').onclick=function(){
+      [].forEach.call(h.querySelectorAll('.card:not(.off):not(.tune-hidden)'),function(c){c.classList.add('open');var fb=c.querySelector('.fbtn');if(fb)fb.textContent=fb.textContent.replace('\u25be','\u25b4');});
+    };
+    if($('tuneCollapse'))$('tuneCollapse').onclick=function(){
+      [].forEach.call(h.querySelectorAll('.card'),function(c){c.classList.remove('open');var fb=c.querySelector('.fbtn');if(fb)fb.textContent=fb.textContent.replace('\u25b4','\u25be');});
+    };
+    var onlyFiltered=false;
+    function applyTuneFilter(){
+      var q=(($('tuneSearch')&&$('tuneSearch').value)||'').trim().toLowerCase();
+      var shown=0;
+      [].forEach.call(h.querySelectorAll('.card'),function(c){
+        var txtOk=!q||(c.dataset.hay||'').indexOf(q)>=0;
+        var fOk=!onlyFiltered||!!c.querySelector('.fgroup.filtered')||(c.id==='tune-v'&&(st.sub===0||(st.srv.length&&st.srv.length!==SRVS.length)))||((c.id==='tune-mlb'&&st.mlbr>0)||(c.id==='tune-mls'&&st.mlsr>0))||(c.id==='tune-rt'&&st.rtsrv.length>0)||(c.id==='tune-cj'&&st.cjsrv.length>0);
+        var ok=txtOk&&fOk;
+        c.classList.toggle('tune-hidden',!ok);
+        if(ok)shown++;
+      });
+      if($('tuneEmpty'))$('tuneEmpty').classList.toggle('on',shown===0);
+    }
+    if($('tuneSearch'))$('tuneSearch').oninput=applyTuneFilter;
+    if($('tuneOnlyFiltered'))$('tuneOnlyFiltered').onclick=function(){
+      onlyFiltered=!onlyFiltered;
+      this.classList.toggle('on',onlyFiltered);
+      applyTuneFilter();
+    };
+    if($('tuneClrSearch'))$('tuneClrSearch').onclick=function(){
+      onlyFiltered=false;
+      if($('tuneSearch'))$('tuneSearch').value='';
+      if($('tuneOnlyFiltered'))$('tuneOnlyFiltered').classList.remove('on');
+      applyTuneFilter();
+    };
+  })();
+
+  function syncLtv(forceInputs){
+    var on=st.ltv===1;
+    if($('sw-ltv'))$('sw-ltv').classList.toggle('on',on);
+    ['ltvCard','ltvCatsCard'].forEach(function(id){var e=$(id);if(e)e.classList.toggle('off',!on);});
+    var ne=$('ltvName');if(ne&&(forceInputs||document.activeElement!==ne))ne.value=st.ltvn||'';
+    var jon=st.jtv===1;
+    if($('sw-jtv'))$('sw-jtv').classList.toggle('on',jon);
+    ['jtvCard','jtvCatsCard'].forEach(function(id){var e=$(id);if(e)e.classList.toggle('off',!jon);});
+    var jne=$('jtvName');if(jne&&(forceInputs||document.activeElement!==jne))jne.value=st.jtvn||'';
+    var son=st.spt===1;
+    if($('sw-spt'))$('sw-spt').classList.toggle('on',son);
+    ['sptCard','sptCatsCard'].forEach(function(id){var e=$(id);if(e)e.classList.toggle('off',!son);});
+    var sne=$('sptName');if(sne&&(forceInputs||document.activeElement!==sne))sne.value=st.sptn||'';
+    syncSptTzSelect();
+  }
+  function syncSptTzSelect(){
+    var sel=$('sptTz');if(!sel)return;
+    var cur=normSptTz(st.sptz)||'Asia/Dhaka';
+    var hasCur=false;
+    if(!sel.options.length){
+      SPT_TZS.forEach(function(item){
+        var op=document.createElement('option');op.value=item[0];op.textContent=item[1];sel.appendChild(op);
+      });
+    }
+    for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===cur){hasCur=true;break;}}
+    if(!hasCur){var cop=document.createElement('option');cop.value=cur;cop.textContent=cur;sel.appendChild(cop);}
+    sel.value=cur;
+  }
+  function useDeviceSptTz(showToast,skipRebuild){
+    var d='';
+    try{d=normSptTz(Intl.DateTimeFormat().resolvedOptions().timeZone);}catch(e){}
+    if(!d)d='Asia/Dhaka';
+    st.sptz=(d==='Asia/Dhaka')?'':d;
+    syncSptTzSelect();
+    if(!skipRebuild)rebuild();
+    if(showToast)toast('Timezone: '+d);
+  }
+  (function buildLiveTv(){
+    if($('sw-ltv'))$('sw-ltv').onclick=function(){
+      st.ltv=st.ltv?0:1;
+      syncLtv();
+      rebuild();
+    };
+    if($('sw-jtv'))$('sw-jtv').onclick=function(){
+      st.jtv=st.jtv?0:1;
+      syncLtv();
+      rebuild();
+    };
+    if($('sw-spt'))$('sw-spt').onclick=function(){
+      st.spt=st.spt?0:1;
+      syncLtv();
+      rebuild();
+    };
+    if($('ltvLayoutHost')){
+      singleInto($('ltvLayoutHost'),'Catalog Layout','ltvs',LTV_LAYOUT,rebuild);
+      singleInto($('ltvLayoutHost'),'Channel Naming','ltvcl',LTV_CLEAN,rebuild);
+    }
+    if($('ltvCatHost'))chipsInto($('ltvCatHost'),'Channel Categories',st.ltvc,LTV_CATS,rebuild,'empty = all 37 categories');
+    function setCatPreset(cats){
+      st.ltvc.length=0;
+      cats.forEach(function(x){if(st.ltvc.indexOf(x)<0)st.ltvc.push(x);});
+      chipDraws.forEach(function(f){try{f();}catch(e){}});
+      rebuild();
+    }
+    if($('ltvCatAll'))$('ltvCatAll').onclick=function(){setCatPreset([]);};
+    if($('ltvCatSafe'))$('ltvCatSafe').onclick=function(){setCatPreset(LTV_CATS.map(function(x){return x[0];}).filter(function(c){return c!=='Adult (18+)';}));};
+    if($('ltvCatBd'))$('ltvCatBd').onclick=function(){setCatPreset(['Bangladesh','Sports & PPV','News','24/7']);};
+    if($('ltvCatSa'))$('ltvCatSa').onclick=function(){setCatPreset(['Bangladesh','India','Pakistan','Sri Lanka','Sports & PPV','Movies & Drama','News','Music']);};
+    if($('ltvCatEn'))$('ltvCatEn').onclick=function(){setCatPreset(['United States','United Kingdom','Canada','Australia & NZ','Sports & PPV','Movies & Drama','News']);};
+    if($('ltvName'))$('ltvName').addEventListener('input',function(){
+      st.ltvn=String(this.value||'').replace(/[\r\n<>]+/g,' ').trim().slice(0,40);
+      rebuild();
+    });
+    if($('jtvLayoutHost')){
+      singleInto($('jtvLayoutHost'),'Catalog Layout','jtvs',LTV_LAYOUT,rebuild);
+      singleInto($('jtvLayoutHost'),'Channel Naming','jtvcl',JTV_CLEAN,rebuild);
+    }
+    if($('jtvCatHost'))chipsInto($('jtvCatHost'),'Channel Categories',st.jtvc,JTV_CATS,rebuild,'empty = all 13 categories');
+    function setJtvCatPreset(cats){
+      st.jtvc.length=0;
+      cats.forEach(function(x){if(st.jtvc.indexOf(x)<0)st.jtvc.push(x);});
+      chipDraws.forEach(function(f){try{f();}catch(e){}});
+      rebuild();
+    }
+    if($('jtvCatAll'))$('jtvCatAll').onclick=function(){setJtvCatPreset([]);};
+    if($('jtvCatSn'))$('jtvCatSn').onclick=function(){setJtvCatPreset(['Sports','News','Business']);};
+    if($('jtvCatEnt'))$('jtvCatEnt').onclick=function(){setJtvCatPreset(['Entertainment','Movies','Comedy','Music']);};
+    if($('jtvCatReg'))$('jtvCatReg').onclick=function(){setJtvCatPreset(['Regional','Kids','Infotainment','Devotional']);};
+    if($('jtvName'))$('jtvName').addEventListener('input',function(){
+      st.jtvn=String(this.value||'').replace(/[\r\n<>]+/g,' ').trim().slice(0,40);
+      rebuild();
+    });
+    if($('sptLayoutHost'))singleInto($('sptLayoutHost'),'Catalog Layout','spts',SPT_LAYOUT,rebuild);
+    if($('sptCatHost'))chipsInto($('sptCatHost'),'Sport Catalogs',st.sptc,SPT_CATS,rebuild,'empty = all 10 sport catalogs');
+    function setSptPreset(cats){
+      st.sptc.length=0;
+      cats.forEach(function(x){if(st.sptc.indexOf(x)<0)st.sptc.push(x);});
+      chipDraws.forEach(function(f){try{f();}catch(e){}});
+      rebuild();
+    }
+    if($('sptCatAll'))$('sptCatAll').onclick=function(){setSptPreset([]);};
+    if($('sptCatCore'))$('sptCatCore').onclick=function(){setSptPreset(['sports-all','sports-football','sports-cricket','sports-f1']);};
+    if($('sptCatLive'))$('sptCatLive').onclick=function(){setSptPreset(['sports-all','sports-football','sports-cricket','sports-f1','sports-basketball','sports-tennis','sports-combat','sports-hockey']);};
+    if($('sptName'))$('sptName').addEventListener('input',function(){
+      st.sptn=String(this.value||'').replace(/[\r\n<>]+/g,' ').trim().slice(0,40);
+      rebuild();
+    });
+    if($('sptTz'))$('sptTz').addEventListener('change',function(){
+      var v=normSptTz(this.value);
+      st.sptz=(v&&v!=='Asia/Dhaka')?v:'';
+      rebuild();
+    });
+    if($('sptTzAuto'))$('sptTzAuto').onclick=function(){useDeviceSptTz(true);};
+    if(!hasSavedSptz)useDeviceSptTz(false,true);
+    syncLtv();
+  })();
+
+  /* ─────────── counts + summary ─────────── */
+  function counts(hasCfg,cfgCount){
+    var on=SRC.filter(function(s){return st[s[0]]===1;}).length;
+    $('bdSrc').textContent=on+'/'+SRC.length;
+    var sn=st.srv.length?st.srv.length:SRVS.length;
+    var vOn=st.v===1?sn:0;
+    var rtOn=st.rt===1?(2-st.rtsrv.length):0;
+    var cjOn=st.cj===1?(4-st.cjsrv.length):0;
+    var totSrv=vOn+rtOn+cjOn, maxSrv=SRVS.length+2+4;
+    $('bdSrv').textContent=totSrv>0?(totSrv+'/'+maxSrv):'off';
+    if($('srvCntTag'))$('srvCntTag').textContent=st.v===1?(sn+' / '+SRVS.length):'off';
+    if($('rtCntTag'))$('rtCntTag').textContent=st.rt===1?(rtOn+' / 2'):'off';
+    if($('cjCntTag'))$('cjCntTag').textContent=st.cj===1?(cjOn+' / 4'):'off';
+    $('srvCard').classList.toggle('off',!st.v);
+    $('rtCard').classList.toggle('off',!st.rt);
+    var f=0;
+    if(st.v===1&&(st.q.length||st.sub===0||(st.srv.length&&st.srv.length!==SRVS.length)))f++;
+    if(st.rt===1&&(st.rtsrv.length||st.rtq.length||st.rtl.length))f++;
+    if(st.nx===1&&(st.nxq.length||st.nxl.length))f++;
+    if(st.tw===1&&(st.twq.length||st.twl.length))f++;
+    if(st.mm===1&&(st.mmq.length||st.mml.length||st.mmr))f++;
+    if(st.m4u===1&&(st.m4uq.length||st.m4ul.length||st.m4ur))f++;
+    if(st.sky===1&&(st.skyq.length||st.skyl.length||st.skyr))f++;
+    if(st.hm===1&&(st.hmq.length||st.hml.length||st.hmr))f++;
+    if(st.hd===1&&(st.hdq.length||st.hdl.length||st.hdr))f++;
+    if(st.mlb===1&&st.mlbr)f++;
+    if(st.mls===1&&st.mlsr)f++;
+    if(st.vsp===1&&(st.vspq.length||st.vspl.length))f++;
+    if(st.ott===1&&(st.ottq.length||st.ottl.length))f++;
+    if(st.az===1&&(st.azq.length||st.azl.length))f++;
+    if(st.dt===1&&(st.dtq.length||st.dtl.length))f++;
+    NEXA_SRCS.forEach(function(rs){ var rk=rs[0]; if(st[rk]===1&&(st[rk+'q'].length||st[rk+'l'].length))f++; });
+    TEXA_SRCS.forEach(function(rs){ var rk=rs[0]; if(st[rk]===1&&(st[rk+'q'].length||st[rk+'l'].length))f++; });
+    LEXA_SRCS.forEach(function(rs){ var rk=rs[0]; if(st[rk]===1&&(st[rk+'q'].length||st[rk+'l'].length))f++; });
+    if(st.cj===1&&(st.cjq.length||st.cjsrv.length))f++;
+    $('cjCard').classList.toggle('off',!st.cj);
+    $('bdTune').textContent=f;
+    [].forEach.call(document.querySelectorAll('#tuneHost .card'),function(c){
+      var fb=c.querySelector('.fbtn');if(!fb)return;
+      var n=c.querySelectorAll('.fgroup.filtered').length;
+      if(c.id==='tune-v'&&st.sub===0)n++;
+      if(c.id==='tune-v'&&st.srv.length&&st.srv.length!==SRVS.length)n++;
+      if(c.id==='tune-rt'&&st.rtsrv.length>0)n++;
+      if(c.id==='tune-cj'&&st.cjsrv.length>0)n++;
+      if(c.id==='tune-mlb'&&st.mlbr>0)n++;
+      if(c.id==='tune-mls'&&st.mlsr>0)n++;
+      fb.classList.toggle('has-f',n>0);
+      var arr=c.classList.contains('open')?'\u25b4':'\u25be';
+      fb.textContent=(n>0?('Filters ('+n+') '):'Filters ')+arr;
+    });
+    if($('bdLtv')){
+      $('bdLtv').textContent=(st.ltv===0&&st.jtv===0)?'off':(st.ltv===0?'JioTV+':(st.ltvc.length?st.ltvc.length+'/'+LTV_CATS.length:(st.ltvn||st.ltvs||st.ltvcl?'custom':LTV_CATS.length+'/'+LTV_CATS.length)));
+    }
+    if($('bdSpt')){
+      $('bdSpt').textContent=st.spt===0?'off':(st.spts===2?'1/1':(st.sptc.length?st.sptc.length+'/'+SPT_CATS.length:((st.sptn||st.sptz)?'custom':SPT_CATS.length+'/'+SPT_CATS.length)));
+    }
+    if($('sideStat')){
+      var parts=[on+'/'+SRC.length+' sources'];
+      if(st.ltv||st.jtv)parts.push('Live TV');
+      if(st.spt)parts.push('Sports');
+      $('sideStat').innerHTML='<strong>'+(hasCfg?(cfgCount+' custom'):'Default setup')+'</strong> · '+parts.join(' · ');
+    }
+    syncLtv();
+  }
+  function summary(){
+    var s=$('summ');s.innerHTML='';
+    var QK={cj:'cjq',v:'q',nx:'nxq',rt:'rtq',tw:'twq',mm:'mmq',m4u:'m4uq',sky:'skyq',hm:'hmq',hd:'hdq',mlb:'mlbr',mls:'mlsr',vsp:'vspq',ott:'ottq',az:'azq',dt:'dtq'};
+    var LKK={nx:'nxl',rt:'rtl',tw:'twl',mm:'mml',m4u:'m4ul',sky:'skyl',hm:'hml',hd:'hdl',vsp:'vspl',ott:'ottl',az:'azl',dt:'dtl'};
+    NEXA_SRCS.forEach(function(rs){ QK[rs[0]]=rs[0]+'q'; LKK[rs[0]]=rs[0]+'l'; });
+    TEXA_SRCS.forEach(function(rs){ QK[rs[0]]=rs[0]+'q'; LKK[rs[0]]=rs[0]+'l'; });
+    LEXA_SRCS.forEach(function(rs){ QK[rs[0]]=rs[0]+'q'; LKK[rs[0]]=rs[0]+'l'; });
+    SRC.forEach(function(x){
+      if(st[x[0]]!==1)return;
+      s.appendChild(el('div','chip on',x[1]));
+      var rawQ=st[QK[x[0]]],ql=Array.isArray(rawQ)?rawQ:(rawQ?[rawQ]:[]),ll=st[LKK[x[0]]]||[];
+      if(x[0]==='mm'&&!ql.length&&st.mmr)ql=[st.mmr];
+      if(x[0]==='m4u'&&!ql.length&&st.m4ur)ql=[st.m4ur];
+      if(x[0]==='sky'&&!ql.length&&st.skyr)ql=[st.skyr];
+      if(x[0]==='hm'&&!ql.length&&st.hmr)ql=[st.hmr];
+      if(x[0]==='hd'&&!ql.length&&st.hdr)ql=[st.hdr];
+      if(x[0]==='mlb'&&!ql.length&&st.mlbr)ql=[st.mlbr];
+      if(x[0]==='mls'&&!ql.length&&st.mlsr)ql=[st.mlsr];
+      if(ql.length){var _isCap=!Array.isArray(rawQ)||!rawQ.length;s.appendChild(el('div','chip',x[1]+' '+(_isCap?'≤'+ql[0]+'p':ql.slice().sort(function(a,b){return b-a;}).join('/')+'p only')));}
+      if(ll.length)s.appendChild(el('div','chip',x[1]+' '+ll.slice(0,2).join('/')+(ll.length>2?'+'+(ll.length-2):'')));
+    });
+    if(st.cj===1&&st.cjsrv.length)s.appendChild(el('div','chip','CineJoy '+(4-st.cjsrv.length)+' of 4 servers'));
+    if(st.v===1){if(st.sub===0)s.appendChild(el('div','chip','no subs')); if(st.srv.length&&st.srv.length!==SRVS.length)s.appendChild(el('div','chip',st.srv.length+' servers'));}
+    if(st.rt===1&&st.rtsrv.length)s.appendChild(el('div','chip','RareToons '+(st.rtsrv.length>=2?'— no server':(st.rtsrv.indexOf('mq')>=0?'Pixeldrain only':'MQ only'))));
+    if(st.ltv===1){
+      s.appendChild(el('div','chip on',st.ltvn||'ClownTV'));
+      if(st.ltvc.length&&st.ltvc.length<LTV_CATS.length)s.appendChild(el('div','chip','ClownTV '+st.ltvc.length+' cats'));
+      if(st.ltvs===1)s.appendChild(el('div','chip','ClownTV Home rows'));
+      if(st.ltvcl===1)s.appendChild(el('div','chip','ClownTV clean names'));
+    }
+    if(st.jtv===1){
+      s.appendChild(el('div','chip on',st.jtvn||'JioTV+'));
+      if(st.jtvc.length&&st.jtvc.length<JTV_CATS.length)s.appendChild(el('div','chip','JioTV+ '+st.jtvc.length+' cats'));
+      if(st.jtvs===1)s.appendChild(el('div','chip','JioTV+ Home rows'));
+      if(st.jtvcl===1)s.appendChild(el('div','chip','JioTV+ clean names'));
+    }
+    if(st.spt===1){
+      s.appendChild(el('div','chip on',st.sptn||'Sports'));
+      if(st.sptz)s.appendChild(el('div','chip','TZ · '+st.sptz));
+      if(st.spts===2)s.appendChild(el('div','chip','Single Sports row'));
+      else if(st.sptc.length&&st.sptc.length<SPT_CATS.length)s.appendChild(el('div','chip','Sports '+st.sptc.length+' catalogs'));
+    }
+  }
+
+  /* ─────────── install actions ─────────── */
+  $('cp').onclick=copyManifestUrl;
+  $('rst').onclick=function(){
+    Object.keys(st).forEach(function(k){if(Array.isArray(st[k]))st[k].length=0;});
+    st.v=1;st.sub=1;st.srv=SRVS.map(function(x){return x[0];});
+    SRC.forEach(function(x){st[x[0]]=1;});
+    st.ltv=1;st.ltvn='';st.ltvcl=0;st.ltvs=0;st.jtv=0;st.jtvn='';st.jtvcl=0;st.jtvs=0;st.spt=1;st.sptn='';st.spts=0;st.sptz='';
+    st.mmr=0;st.m4ur=0;st.skyr=0;st.hmr=0;st.hdr=0;st.mlbr=0;st.mlsr=0;
+    resetSrcFilter();
+    if($('tuneClrSearch'))$('tuneClrSearch').click();
+    useDeviceSptTz(false,true);
+    syncAll(true);rebuild();toast('Reset');
+  };
+  function syncAll(collapse){
+    SRC.map(function(x){return [x[0],'card-'+x[0]];}).forEach(function(p){
+      var sw=$('sw-'+p[0]), cd=$(p[1]); if(sw)sw.classList.toggle('on',!!st[p[0]]); if(cd)cd.classList.toggle('off',!st[p[0]]);
+    });
+    syncLtv(true);
+    drawSrv();
+    chipDraws.forEach(function(f){try{f();}catch(e){}});
+    [].forEach.call(document.querySelectorAll('#tab-tune .card'),function(c){
+      var m=c.id && c.id.match(/^tune-(.+)$/);
+      if(m&&st[m[1]]!==undefined&&c.querySelector('.fzone'))c.classList.toggle('off',!st[m[1]]);
+    });
+    if(!collapse)return;
+    [['srvCard','srvTgl'],['rtCard','rtTgl'],['cjCard','cjTgl']].forEach(function(p){
+      var c=$(p[0]),b=$(p[1]);if(c)c.classList.remove('open');if(b)b.textContent='Show \u25be';
+    });
+    [].forEach.call(document.querySelectorAll('#tab-tune .card'),function(c){
+      if(c.classList.contains('open')){c.classList.remove('open');var fb=c.querySelector('.fbtn');if(fb)fb.textContent='Filters \u25be';}
+    });
+  }
+
+  /* ─────────── boot ─────────── */
+  try{
+    fetch('/manifest.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(m){
+      if(m&&m.version)$('ver').textContent='v'+m.version;
+    }).catch(function(){$('ver').textContent='';});
+  }catch(e){}
+  drawSrv();
+  rebuild();
+  window.__cfg={st:st,rebuild:rebuild,SRVS:SRVS,SRC:SRC,NEXA_SRCS:NEXA_SRCS,TEXA_SRCS:TEXA_SRCS,LEXA_SRCS:LEXA_SRCS,CAPS:CAPS,SUBS:SUBS,counts:counts,summary:summary};
+})();
+</script>
+</body>
+</html>

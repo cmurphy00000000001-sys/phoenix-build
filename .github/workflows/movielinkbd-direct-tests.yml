@@ -1,0 +1,21 @@
+name: MovieLinkBD direct resolver tests
+on:
+  push:
+    branches: [main]
+    paths: ["server.js", "tools/mlbd-index/**", ".github/workflows/movielinkbd-direct-tests.yml"]
+  pull_request:
+    paths: ["server.js", "tools/mlbd-index/**", ".github/workflows/movielinkbd-direct-tests.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          node --check server.js
+          for f in tools/mlbd-index/test_*.cjs; do node "$f" || exit 1; done

@@ -1,0 +1,86 @@
+name: MLSBD incremental metadata index
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mls-index.yml"
+      - "tools/mls-index-lab/**"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: mlsbd-index-pilot
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - name: Restore last good pilot data
+        run: |
+          mkdir -p /tmp/mls-pilot
+          set +e
+          git ls-remote --exit-code --heads origin mls-index-sandbox-data >/tmp/mls-pilot/ref.txt
+          rc=$?
+          set -e
+          if [ $rc -eq 0 ]; then
+            git fetch --no-tags origin refs/heads/mls-index-sandbox-data
+            git rev-parse FETCH_HEAD > /tmp/mls-pilot/old-sha
+            if git cat-file -e FETCH_HEAD:store.sqlite.gz 2>/dev/null; then
+              git show FETCH_HEAD:store.sqlite.gz | gunzip -c > /tmp/mls-pilot/store.sqlite
+            else
+              git show FETCH_HEAD:store.sqlite > /tmp/mls-pilot/store.sqlite
+            fi
+            test -s /tmp/mls-pilot/store.sqlite
+            python -c "import sqlite3; d=sqlite3.connect('/tmp/mls-pilot/store.sqlite'); assert d.execute('pragma integrity_check').fetchone()[0]=='ok'; open('/tmp/mls-pilot/old-count','w').write(str(d.execute('select count(*) from posts').fetchone()[0]))"
+          elif [ $rc -ne 2 ]; then
+            echo 'Cannot verify previous data branch, abort instead of replacing it'
+            exit 1
+          fi
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s tools/mls-index-lab -p 'test*.py' -v
+          for f in tools/mls-index-lab/test_*.js tools/mls-index-lab/test_*.cjs tools/mls-index-lab/test-*.cjs; do
+            node "$f"
+          done
+      - name: Discover and verify BD proxies
+        working-directory: tools/mls-index-lab
+        run: python scan_bd.py
+      - name: Update metadata and mirror references
+        working-directory: tools/mls-index-lab
+        run: |
+          set -euo pipefail
+          python migrate.py /tmp/mls-pilot/store.sqlite
+          python refresh.py --db /tmp/mls-pilot/store.sqlite --proxy-list bd-results.json --max-pages 10
+          python backfill.py --db /tmp/mls-pilot/store.sqlite --proxy-list bd-results.json --start 1 --end auto --max-pages 20 --workers 4
+          python indexer.py --db /tmp/mls-pilot/store.sqlite --proxy-list bd-results.json --mirror-proxy-pool ../../vidy_proxy_pool.json --pages 0 --latest-pages 3 --mirror-refresh-days 30 --mirror-limit 600 --workers 10
+          python export_index.py --db /tmp/mls-pilot/store.sqlite --output /tmp/mls-pilot/data
+          python - <<'PY'
+          import json,sys
+          m=json.load(open('/tmp/mls-pilot/data/manifest.json'))
+          from pathlib import Path
+          old=Path('/tmp/mls-pilot/old-count')
+          previous=int(old.read_text()) if old.exists() else 0
+          if m['posts'] < max(100,previous): sys.exit('refuse empty or shrinking index')
+          print('pilot exported',m['posts'],'posts,',m['savelinks'],'refs,',m['mirror_sets'],'mirror sets')
+          PY
+      - name: Publish to isolated pilot data branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --orphan mls-index-sandbox-data
+          git rm -rf . >/dev/null 2>&1 || true
+          cp -r /tmp/mls-pilot/data ./data
+          gzip -9 -c /tmp/mls-pilot/store.sqlite > ./store.sqlite.gz
+          git add data store.sqlite.gz
+          git commit -m 'MLSBD experimental index snapshot'
+          old_sha=$(cat /tmp/mls-pilot/old-sha 2>/dev/null || true)
+          git push --force-with-lease=refs/heads/mls-index-sandbox-data:"$old_sha" origin HEAD:mls-index-sandbox-data
