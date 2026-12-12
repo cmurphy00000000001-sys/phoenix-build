@@ -26,6 +26,7 @@ function extractFn(name) {
 function buildEnv() {
   const sandbox = { URL, URLSearchParams, console, Buffer, Promise, Date, JSON, RegExp, String };
   sandbox.SELF_PUB = '';
+  sandbox.PUB_BASE_DEF = 'https://b6b9be98422f-phoenix-build.baby-beamup.club';
   sandbox.selfPub = function () { return sandbox.SELF_PUB; };
   vm.createContext(sandbox);
   vm.runInContext(extractFn('originOf'), sandbox);
@@ -47,10 +48,11 @@ test('517 ORIGIN: dot-less internal host → লার্নড-নিজ-অর
   assert.ok(!out.includes('293c2a7d7dd6'), 'legacy-hardcode ফিরে-আসে-নি');
 });
 
-test('517 ORIGIN: কোনো-ট্রাফিক-নেই → legacy-ডিফল্ট (back-compat)', () => {
+test('517/518 ORIGIN: কোনো-ট্রাফিক-নেই → নিজের-PUB_BASE_DEF (legacy নয়)', () => {
   const s = buildEnv();
   const out = vm.runInContext(`originOf({ headers: { host: 'phoenix-build' } })`, s);
-  assert.strictEqual(out, 'https://293c2a7d7dd6-phoenix.baby-beamup.club');
+  assert.strictEqual(out, 'https://b6b9be98422f-phoenix-build.baby-beamup.club');
+  assert.ok(!out.includes('293c2a7d7dd6'), 'legacy-host ফিরে-আসে-নি');
 });
 
 test('517 ORIGIN: x-forwarded-host তালিকার-প্রথমটা', () => {
@@ -61,7 +63,12 @@ test('517 ORIGIN: x-forwarded-host তালিকার-প্রথমটা',
 
 test('517 SRC: serve-time legacy-host normalise + mint-base + self-ping', () => {
   assert.ok(src.includes("u.replace(/^https?:\\/\\/293c2a7d7dd6-phoenix\\.baby-beamup\\.club/i, origin)"), 'gwRewriteBody-serve-time-rewrite');
-  assert.ok(src.includes("origin || VSP_PUB || selfPub()"), 'pubBase লার্নড-অগ্রাধিকার');
+  assert.ok(src.includes("origin || VSP_PUB || selfPub() || PUB_BASE_DEF"), 'pubBase লার্নড→নিজ-PUB_BASE_DEF');
+  assert.ok(/const PUB_BASE_DEF = process\.env\.PUBBASE \|\| 'https:\/\/b6b9be98422f-phoenix-build\.baby-beamup\.club'/.test(src), 'PUB_BASE_DEF=নিজের-অ্যাপ');
+  assert.ok(src.includes("'x-forwarded-host': _xfh"), 'bg-loopback origin-বহন');
+  assert.ok(/\[A-Za-z0-9_~\.-\]\{6,6000\}/.test(src), 'tm2-টোকেন-ডট-সচল');
+  assert.ok(src.includes("if (p === '/_origin')"), '/_origin ডায়াগ-রুট');
+  assert.ok(!/host = '293c2a7d7dd6-/.test(src), 'originOf-fallback-legacy-মুছা' );
   assert.ok((src.match(/\|\| selfPub\(\) \|\| PUB_BASE_DEF/g) || []).length >= 3, 'mint-base ×৩ লার্নড-অগ্রাধিকার');
   assert.ok(src.includes('const SU = SELF_URL_ENV || ((selfPub()'), 'self-ping ডাইনামিক');
   const cfg = fs.readFileSync(path.join(root, 'config.html'), 'utf8');

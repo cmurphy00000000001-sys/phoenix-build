@@ -28,7 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL, URLSearchParams } = require('url');
 
-const VERSION = '1.34.517';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
+const VERSION = '1.34.518';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
 if (!process.env.VYTARGET) process.env.VYTARGET = '220';
 if (!process.env.VYTGT_FRESH) process.env.VYTGT_FRESH = '220';
 if (!process.env.VYREADYAGE) process.env.VYREADYAGE = '1800000';
@@ -12849,7 +12849,7 @@ const M4U_TD_BAD = /(?:filebee|filepress|viking|gofile|megaup|gdtot|gdxfiles|pix
 //   (খ) Google CDN `Range` মানে না ⇒ প্লেয়ার ইনিশিয়ালাইজ/সিক করতে পারে না।
 //   তাই GU-কার্ড **কখনোই সরাসরি নয়** — আমাদের `/bfz/…/v.mkv` রিলে (bfServeZip→bfServeGeneric:
 //   Range-সংশ্লেষিত ২০৬ + content-range + skip-stream)। প্রমাণ: মাপা ২০০ · 577MB · video/mkv।
-const PUB_BASE_DEF = process.env.PUBBASE || 'https://293c2a7d7dd6-phoenix.baby-beamup.club';
+const PUB_BASE_DEF = process.env.PUBBASE || 'https://b6b9be98422f-phoenix-build.baby-beamup.club'; // ★ v1.34.518: নিজের-অ্যাপের-পাবলিক-URL (legacy-অন্য-অ্যাপ-hardcode-বাদ — ইউজার: "workspace theke gele cholbe na")
 const m4uHostOf = u => ((String(u || '').match(/^https?:\/\/([^/]+)/) || [])[1] || '').toLowerCase();
 const m4uIsIpLocked = u => /(?:^|\.)googleusercontent\.com$|(?:^|\.)drive\.google\.com$/i.test(m4uHostOf(u));
 function m4uRelayUrl(u, origin) {
@@ -17039,7 +17039,7 @@ async function bfStreams(tmdbId, title, type, s, e, origin, maxh, imdbHint = '',
   const isTv = type === 'series';
   const SE = Math.max(1, parseInt(s, 10) || 1), EP = Math.max(1, parseInt(e, 10) || 1);
   const tS = Date.now(); const WS = 4000; const lS = () => Math.max(250, WS - (Date.now() - tS)); // ★ v1.17.26 (ইউজার: "4-5s e howar kotha"): ৯.৪s→৫.২s — BF একাই গোটা উত্তরের সময় ঠিক করত
-  const pubBase = String(origin || VSP_PUB || selfPub() || 'https://293c2a7d7dd6-phoenix.baby-beamup.club').replace(/\/+$/, ''); // ★ v1.34.517: লার্নড-নিজ-অরিজিন-অগ্রাধিকার
+  const pubBase = String(origin || VSP_PUB || selfPub() || PUB_BASE_DEF).replace(/\/+$/, ''); // ★ v1.34.517/518: লার্নড-নিজ-অরিজিন → নিজের-PUB_BASE_DEF
   try {
     const T = String(title || '').trim() || (typeof tmdbId === 'number' && tmdbId > 0 ? await nameForTmdb(tmdbId, isTv ? 'series' : 'movie').catch(() => '') : '');
     if (!T || lS() < 3000) return [];
@@ -18629,7 +18629,7 @@ function originOf(req) { // beamup-প্রক্সি-Host-হেডার-�
   let host = String(h['x-forwarded-host'] || '').split(',')[0].trim() || String(h.host || '');
   let proto = String(h['x-forwarded-proto'] || '').split(',')[0].trim() || (/^(127\.|localhost|\[)/.test(host) ? 'http' : 'https');
   if (host && host.indexOf('.') > 0 && /(?:^|\.)baby-beamup\.club$/i.test(host)) SELF_PUB = proto + '://' + host; // ★ v1.34.517: নিজ-অরিজিন-লার্ন
-  if (!host || host.indexOf('.') < 0) { if (SELF_PUB) return SELF_PUB; host = '293c2a7d7dd6-phoenix.baby-beamup.club'; proto = 'https'; } // অভ্যন্তরীণ-নাম → লার্নড-নিজ-অরিজিন ★v1.34.517 (legacy-default-শুধু-শেষ-অবলম্বন)
+  if (!host || host.indexOf('.') < 0) { if (SELF_PUB) return SELF_PUB; const _pb = String(PUB_BASE_DEF || '').replace(/\/+$/, ''); if (/^https?:\/\/[^/]*[a-z]\.[a-z]/i.test(_pb)) return _pb; host = 'b6b9be98422f-phoenix-build.baby-beamup.club'; proto = 'https'; } // অভ্যন্তরীণ-নাম → লার্নড/নিজের-PUB_BASE_DEF ★v1.34.518 (legacy-শুধু-শেষ-অবলম্বন)
   return proto + '://' + host;
 }
 function sendJson(res, code, obj) {
@@ -20173,7 +20173,7 @@ function gwRewriteBody(body, origin) {
       if (u.indexOf(origin + '/') !== 0) continue;
       let rest = u.slice(origin.length);             // '/mm/..../mini.m3u8?r=1' বা পুরোনো '/t/<tok>/x.m3u8'
       // ★ v1.27.1: আগেই-টোকেন-করা লিংক (ক্যাপচার-রিপ্লে / জমা-বডি) হলেও **নতুন** টোকেন পাবে
-      const tm2 = /^\/t\/([A-Za-z0-9_~-]{6,6000})(?:\/[^\/]*)?$/.exec(rest.split('?')[0]);
+      const tm2 = /^\/t\/([A-Za-z0-9_~.-]{6,6000})(?:\/[^\/]*)?$/.exec(rest.split('?')[0]); // ★ v1.34.518: '.'-সহ-পূর্ণ-টোকেন (payload.sig) — re-mint-সচল
       if (tm2) { const inner = gwGet(tm2[1]); if (!inner) continue; rest = inner; }
       let hit = false; for (const pr of GW_PRE) if (rest.indexOf(pr) === 0) { hit = true; break; }
       if (!hit) continue;
@@ -20423,7 +20423,8 @@ function bgStreamFetch(su, depth, slow) {
     const port = (server.address() && server.address().port) || Number(process.env.PORT || 9000);
     const u = 'http://127.0.0.1:' + port + String(su).split('#')[0] + (String(su).indexOf('?') >= 0 ? '&' : '?') + 'fresh=1&bgfull=1' + (slow ? '&slow=1' : '');   // ★ v1.34.172: ধীর-সোর্সের লম্বা উইন্ডো   // ★ v1.34.151: পূর্ণ-হারভেস্ট
     const tm = setTimeout(() => {
-      fetch(u, { headers: { 'x-bg-fetch': String(depth || 1), 'user-agent': 'vidy-bg-fetch' }, signal: AbortSignal.timeout(90000) })
+      const _xfh = String(SELF_PUB || PUB_BASE_DEF || '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+      fetch(u, { headers: Object.assign({ 'x-bg-fetch': String(depth || 1), 'user-agent': 'vidy-bg-fetch' }, _xfh ? { 'x-forwarded-host': _xfh } : {}), signal: AbortSignal.timeout(90000) }) // ★ v1.34.518: bg-লুপব্যাকও-পাবলিক-Host-দেখে ⇒ bg-mint-কার্ড-সর্বদা-নিজ-অরিজিন
         .then(() => { BG_ST.done++; }).catch(() => { }).finally(() => { BGQ.n = Math.max(0, BGQ.n - 1); });
     }, depth >= 2 ? 20000 : 1500);
     if (tm.unref) tm.unref();
@@ -21014,6 +21015,7 @@ const server = http.createServer((req, res) => FG_CONTEXT.run({ active: true }, 
         }
       });
     }
+    if (p === '/_origin') { return sendJson(res, 200, { origin: originOf(req), selfPub: SELF_PUB || '', pubBase: String(PUB_BASE_DEF || ''), host: String(req.headers['x-forwarded-host'] || req.headers.host || ''), xfh: String(req.headers['x-forwarded-host'] || '') }); } // ★ v1.34.518: origin-ডায়াগ
     if (p === '/_vpool') {   // ★ v1.34.514: লাইভ ভেরিফাইড-পুল ডাম্প (vidyVLoad-ফরম্যাট) — deploy-মধ্যে warm-স্টেট bake-সহ-বহন (ইউজার: "beamup deploy mane update e bar bar jate kisu reset na hoi"); নোডরা পাবলিক-ফ্রি-px, কোনো-সিক্রেট-নেই
       const now2 = Date.now(), KEEP2 = Number(process.env.PXKEEP || 3600000);
       const FILE_KEEP = Math.max(KEEP2, Number(process.env.PXFILEKEEP || 86400000));
@@ -22515,7 +22517,7 @@ setInterval(() => { nxBenchHealth(); }, 15000).unref();
   // (স্কেল-টু-জিরো/নিষ্ক্রিয়তা-ঘুম-বন্ধ; রাউটার-সর্বদা-গরম) + warmBases (রেজলভার/শিশুর-সকেট-DNS+TLS-হাত গরম — ঠান্ডা-১ম-ট্যাপের-মূল-কারণ)
   const SELF_URL_ENV = String(process.env.SELFPING_URL || ''); // ★ v1.34.517: env-অনুপস্থিতে-লার্নড-নিজ-অরিজিন (legacy-hardcode-শেষ-অবলম্বন)
   const SELF_SEC = Math.max(60, Number(process.env.SELFPING_SEC || 180)); // v1.15.19: ৪মিন→৩মিন
-  const selfPing = () => { const SU = SELF_URL_ENV || ((selfPub() || 'https://293c2a7d7dd6-phoenix.baby-beamup.club') + '/_health'); directGet(SU, 8000).then(() => { if (DBG) console.error('[selfping] ok ' + SU); }).catch(() => {}); try { warmBases(); } catch (e) {} };
+  const selfPing = () => { const SU = SELF_URL_ENV || ((selfPub() || String(PUB_BASE_DEF || '').replace(/\/+$/, '')) + '/_health'); directGet(SU, 8000).then(() => { if (DBG) console.error('[selfping] ok ' + SU); }).catch(() => {}); try { warmBases(); } catch (e) {} }; // ★ v1.34.518: নিজের-PUB_BASE_DEF
   setInterval(selfPing, SELF_SEC * 1000).unref();
   setTimeout(selfPing, 20000).unref(); // বুটের-২০সে-পরেই-প্রথম-পিং
   setInterval(probePool, 300000).unref();
