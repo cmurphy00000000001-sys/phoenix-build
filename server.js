@@ -28,7 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL, URLSearchParams } = require('url');
 
-const VERSION = '1.34.520';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
+const VERSION = '1.34.521';   // = আপনার GitHub v503-v506 (headers/SOCKS5/220-টার্গেট/দ্রুত-রিফ্রেশ) + আমাদের v507-v512 (cut-grace/boot-warm/fast-skip/wall-mode) — ফ্রেশ-মার্জ
 if (!process.env.VYTARGET) process.env.VYTARGET = '220';
 if (!process.env.VYTGT_FRESH) process.env.VYTGT_FRESH = '220';
 if (!process.env.VYREADYAGE) process.env.VYREADYAGE = '1800000';
@@ -18600,14 +18600,15 @@ function manifest(cfg, origin, cfgged) {
           { name: 'subtitles', types: ['movie', 'series'], idPrefixes: ['tt', 'tmdb'] }
         ]
       : [
+          { name: 'meta', types: ['series'], idPrefixes: ['trimz'] }, // ★ v1.34.521
           { name: 'stream', types: ['movie', 'series'], idPrefixes: ['tt', 'tmdb', 'trimz'] },
           { name: 'subtitles', types: ['movie', 'series'], idPrefixes: ['tt', 'tmdb'] }
         ];
     delete m.idPrefixes;
   } else {
     m.resources = hasTv
-      ? ['catalog', { name: 'meta', types: ['tv'], idPrefixes: tvPrefixes }, 'stream', 'subtitles']
-      : ['stream', 'subtitles'];
+      ? ['catalog', { name: 'meta', types: ['tv'], idPrefixes: tvPrefixes }, { name: 'meta', types: ['series'], idPrefixes: ['trimz'] }, 'stream', 'subtitles'] // ★ v1.34.521 (ইউজার: "soapbox metadata dicche na"): প্লেইন-manifestে-trimz-meta-ঘোষণা-ছিল-না ⇒ Stremio-মেটা-চায়-ই-নি ⇒ ডিটেইল-খালি; cfgged-শাখার-মতোই
+      : [{ name: 'meta', types: ['series'], idPrefixes: ['trimz'] }, 'stream', 'subtitles']; // ★ v1.34.521: tv-নেই-ও trimz-meta-দরকার
   }
   return m;
 }
